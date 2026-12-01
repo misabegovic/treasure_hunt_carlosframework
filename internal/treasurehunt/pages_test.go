@@ -80,20 +80,3 @@ func TestErrorPageRendersFrameworkPartial(t *testing.T) {
 		t.Errorf("ErrorPage: no 500 title or ref:\n%s", body)
 	}
 }
-
-func TestMenuRenders(t *testing.T) {
-	t.Parallel()
-	app := newApp(t)
-	recorder := app.get(t, "/menu")
-	body := recorder.Body.String()
-	_, index, ok := strings.Cut(body, `<div rst-shell-topbar="index">`)
-	if recorder.Code != http.StatusOK || !ok ||
-		!strings.Contains(index, `id="nav-leaderboard"`) {
-		t.Fatalf("GET /menu: status %d, want 200 with the home row "+
-			"in the index:\n%s", recorder.Code, body)
-	}
-	page := app.get(t, "/login").Body.String()
-	if !strings.Contains(page, `href="/menu#nav-login" rel="up"`) {
-		t.Errorf("GET /login: no way up to the Menu's row:\n%s", page)
-	}
-}

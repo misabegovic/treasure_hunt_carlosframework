@@ -1,40 +1,47 @@
-{{/* One hunt: its facts, its clues in play order, and its treasure. */}}
-{{define "up"}}{{path $ "/admin/hunts"}}{{end}}
-{{define "upLabel"}}Hunts{{end}}
-{{define "title"}}{{.Hunt.Name}}{{end}}
-{{define "content"}}{{$L := localizer $}}{{$hunt := .Hunt}}
-{{template "back-nav" dict "L" $L "Href" (path $ "/admin/hunts") "Label" "Back to hunts"}}
-{{template "page-header" dict "L" $L "Title" $hunt.Name "ActionHref" (path $ (printf "/admin/hunts/%d/edit" $hunt.ID)) "ActionLabel" "Edit"}}
-<p>{{template "status-pill" dict "L" $L "Label" $hunt.Status.Label "Tone" (statusTone $hunt.Status)}}</p>
-<div rst-box-head><h2>Basic information</h2></div>
-<section rst-box>
-{{template "detail-list" dict "L" $L "Items" (list
-  (dict "Label" "Hunt type" "Value" $hunt.HuntType.Label)
-  (dict "Label" "Difficulty" "Value" $hunt.Difficulty.Label)
-  (dict "Label" "Language" "Value" (upper $hunt.Language))
-  (dict "Label" "Estimated duration" "Value" (minutes $hunt.EstimatedDurationMin))
-  (dict "Label" "Tags" "Value" (tagList $hunt.Tags))
-  (dict "Label" "Description" "Value" (or $hunt.Description "No description"))
-  (dict "Label" "Completion message" "Value" (or $hunt.CompletionMessage "No custom message (default will be shown)")))}}
-</section>
-<div rst-box-head><h2>Clues ({{len $hunt.Clues}})</h2><a rst-btn="sm" href="{{path $ (printf "/admin/clues/new?hunt_id=%d" $hunt.ID)}}">Add clue</a></div>
-{{if $hunt.Clues}}<div rst-list>
-{{range $index, $clue := $hunt.Clues}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/admin/clues/%d" $clue.ID)) "Main" (printf "%d. %s" (add $index 1) $clue.Location.Name) "Sub" (truncate $clue.Text 100) "Lead" "neutral" "LeadInitial" (printf "%d" (add $index 1))}}{{end}}
+{{/* One hunt, as Rails' show page: its facts, its clues, its treasure. */}}
+{{define "title"}}Admin - {{.Hunt.Name}}{{end}}
+{{define "content"}}{{$hunt := .Hunt}}
+<div class="a-card a-head"><h2>{{$hunt.Name}}</h2><div class="a-actions"><a class="a-btn a-btn-ruby" href="{{path $ (printf "/admin/hunts/%d/edit" $hunt.ID)}}">Edit</a><a class="a-btn a-btn-red" href="{{path $ (printf "/admin/hunts/%d/delete" $hunt.ID)}}">Delete</a><a class="a-btn a-btn-gray" href="{{path $ "/admin/hunts"}}">Back to Hunts</a></div></div>
+<div class="a-card a-wide a-4xl">
+<div class="a-cols">
+<div><h3 class="a-h3">Basic Information</h3><dl class="a-facts">
+<div><dt>Name</dt><dd>{{$hunt.Name}}</dd></div>
+<div><dt>Status</dt><dd><span class="a-pill a-pill-lg a-pill-{{$hunt.Status}}">{{$hunt.Status.Label}}</span></dd></div>
+<div><dt>Hunt Type</dt><dd><span class="a-pill a-pill-lg">{{$hunt.HuntType.Label}}</span></dd></div>
+<div><dt>Language</dt><dd>{{upper $hunt.Language}}</dd></div>
+<div><dt>Description</dt><dd>{{with $hunt.Description}}{{.}}{{else}}<span class="a-muted">No description</span>{{end}}</dd></div>
+<div><dt>Completion Message</dt><dd>{{with $hunt.CompletionMessage}}{{.}}{{else}}<span class="a-muted">No custom message (default will be shown)</span>{{end}}</dd></div>
+</dl></div>
+<div><h3 class="a-h3">Hunt Details</h3><dl class="a-facts">
+<div><dt>Difficulty</dt><dd><span class="a-pill a-pill-lg">{{$hunt.Difficulty.Label}}</span></dd></div>
+<div><dt>Estimated Duration</dt><dd>{{minutes $hunt.EstimatedDurationMin}}</dd></div>
+<div><dt>Locations</dt><dd>{{if $hunt.Clues}}<span class="a-tags">{{range $hunt.Clues}}<a class="a-tag" href="{{path $ (printf "/admin/locations/%d" .Location.ID)}}">{{.Location.Name}}</a>{{end}}</span><p class="a-stat-sm">Locations are linked through clues. <a class="a-link" href="{{path $ (printf "/admin/clues?hunt_id=%d" $hunt.ID)}}">Manage clues →</a></p>{{else}}<span class="a-muted">No locations</span><p class="a-stat-sm"><a class="a-link" href="{{path $ (printf "/admin/clues/new?hunt_id=%d" $hunt.ID)}}">Add clues to link locations →</a></p>{{end}}</dd></div>
+<div><dt>Tags</dt><dd>{{if $hunt.Tags}}<span class="a-tags">{{range $hunt.Tags}}<span class="a-tag">{{.}}</span>{{end}}</span>{{else}}<span class="a-muted">No tags</span>{{end}}</dd></div>
+</dl></div>
 </div>
-{{else}}<section rst-box><p>No clues yet: players cannot start this hunt until it has one. <a href="{{path $ (printf "/admin/clues/new?hunt_id=%d" $hunt.ID)}}">Add clues to link locations</a>.</p></section>{{end}}
-<div rst-box-head><h2>Endgame / Treasure</h2><a rst-btn="sm" href="{{path $ (printf "/admin/hunts/%d/treasure_image" $hunt.ID)}}">{{if $hunt.TreasureImageKey}}Replace photo{{else}}Add photo{{end}}</a></div>
-<section rst-box>
-{{if $hunt.HasTreasure}}
-{{template "detail-list" dict "L" $L "Items" (list
-  (dict "Label" "Location" "Value" $hunt.TreasureLocation)
-  (dict "Label" "Access code" "Value" (or $hunt.TreasureAccessCode "—") "Mono" true)
-  (dict "Label" "Hint" "Value" (or $hunt.TreasureHint "—"))
-  (dict "Label" "Status" "Value" (treasureStatus $hunt.Hunt)))}}
-{{if $hunt.TreasureClaimed}}<form method="post" action="{{path $ (printf "/admin/hunts/%d/treasure_available" $hunt.ID)}}"><button rst-btn type="submit">Mark as available</button></form>
-{{else}}<form method="post" action="{{path $ (printf "/admin/hunts/%d/treasure_claim" $hunt.ID)}}"><button rst-btn type="submit">Mark as claimed</button></form>{{end}}
-{{else}}<p>No treasure: this hunt ends without one. Edit the hunt to hide one.</p>{{end}}
-{{if $hunt.TreasureImageKey}}<figure><img class="treasure-photo" src="{{path $ (printf "/hunts/%d/treasure_image" $hunt.ID)}}" alt="Current treasure photo"></figure>{{end}}
-</section>
-<p class="foot-line">Created {{date $L $hunt.CreatedAt "stamp"}} · last updated {{date $L $hunt.UpdatedAt "stamp"}}</p>
-<p><a rst-btn="danger" href="{{path $ (printf "/admin/hunts/%d/delete" $hunt.ID)}}">Delete…</a></p>
+{{if $hunt.Clues}}
+<div class="a-section">
+<div class="a-head"><h3 class="a-h3">Clues ({{len $hunt.Clues}})</h3><a class="a-btn a-btn-ruby" href="{{path $ (printf "/admin/clues?hunt_id=%d" $hunt.ID)}}">Manage Clues →</a></div>
+<div class="a-clues">
+{{range $hunt.Clues}}<div class="a-clue"><div class="a-clue-top"><a class="a-link" href="{{path $ (printf "/admin/locations/%d" .Location.ID)}}"><strong>{{.Location.Name}}</strong></a><span class="a-pill">{{.Difficulty.Label}}</span></div>{{with .Text}}<p>{{truncate . 100}}</p>{{end}}<a class="a-link" href="{{path $ (printf "/admin/clues/%d" .ID)}}">View Clue →</a></div>
+{{end}}
+</div>
+</div>
+{{end}}
+<div class="a-section">
+<div class="a-head"><h3 class="a-h3">Endgame / Treasure</h3><a class="a-btn a-btn-gray" href="{{path $ (printf "/admin/hunts/%d/treasure_image" $hunt.ID)}}">{{if $hunt.TreasureImageKey}}Replace photo{{else}}Add photo{{end}}</a></div>
+{{if $hunt.HasTreasure}}<dl class="a-facts">
+<div><dt>Location</dt><dd>{{$hunt.TreasureLocation}}</dd></div>
+{{with $hunt.TreasureAccessCode}}<div><dt>Access Code</dt><dd class="a-mono">{{.}}</dd></div>{{end}}
+{{with $hunt.TreasureHint}}<div><dt>Hint</dt><dd>{{.}}</dd></div>{{end}}
+<div><dt>Status</dt><dd>{{if $hunt.TreasureClaimed}}<span class="a-pill a-pill-lg a-pill-draft">{{treasureStatus $hunt.Hunt}}</span>
+<form method="post" action="{{path $ (printf "/admin/hunts/%d/treasure_available" $hunt.ID)}}"><button class="a-link a-linkbtn" type="submit">Mark as Available</button></form>
+{{else}}<span class="a-pill a-pill-lg a-pill-approved">Available</span>
+<form method="post" action="{{path $ (printf "/admin/hunts/%d/treasure_claim" $hunt.ID)}}"><button class="a-link a-linkbtn" type="submit">Mark as Claimed</button></form>{{end}}</dd></div>
+</dl>
+{{else}}<p class="a-muted">No treasure: this hunt ends without one. Edit the hunt to hide one.</p>{{end}}
+{{if $hunt.TreasureImageKey}}<p><img class="a-photo" src="{{path $ (printf "/hunts/%d/treasure_image" $hunt.ID)}}" alt="Current treasure photo"></p>{{end}}
+</div>
+<div class="a-meta"><p>Created: {{$hunt.CreatedAt.Format "January 02, 2006 at 03:04 PM"}}</p><p>Last updated: {{$hunt.UpdatedAt.Format "January 02, 2006 at 03:04 PM"}}</p></div>
+</div>
 {{end}}

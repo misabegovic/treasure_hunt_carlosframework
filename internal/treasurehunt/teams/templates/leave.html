@@ -1,12 +1,12 @@
-{{/* Leaving a crew asks first: an empty crew is deleted. */}}
-{{define "up"}}{{path $ "/team"}}{{end}}
-{{define "upLabel"}}Crew{{end}}
+{{/* Rails asked "Leave <team>?" in the browser's dialog; here it is a
+     page of its own. */}}
 {{define "title"}}Leave {{.Team.Name}}?{{end}}
 {{define "content"}}{{$L := localizer $}}
-{{template "back-nav" dict "L" $L "Href" (path $ "/team") "Label" "Back to the crew"}}
-{{template "page-header" dict "L" $L "Title" (printf "Leave %s?" .Team.Name)}}
-<section rst-box>
+<div class="confirm">
+<div class="confirm-card" role="dialog" aria-labelledby="leave-title">
+<h1 id="leave-title">Leave <bdi>{{.Team.Name}}</bdi>?</h1>
 <p>Your adventures stay yours, but your crew's clues stop reaching you. The last one to leave closes the team.</p>
 {{template "confirm-form" dict "L" $L "Action" (path $ "/team/leave") "Label" "Leave team" "Danger" true "CancelHref" (path $ "/team") "CancelLabel" "Stay"}}
-</section>
+</div>
+</div>
 {{end}}

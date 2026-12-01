@@ -1,13 +1,12 @@
-{{/* Every clue, newest first, or one hunt's with ?hunt_id. */}}
-{{define "up"}}{{path $ "/admin"}}{{end}}
-{{define "upLabel"}}Admin{{end}}
-{{define "title"}}Clues{{end}}
-{{define "content"}}{{$L := localizer $}}
-{{template "page-header" dict "L" $L "Title" "Clues" "ActionHref" (path $ (printf "/admin/clues/new%s" (huntQuery .HuntID))) "ActionLabel" "New clue" "ActionIcon" "plus"}}
-{{template "admin-tabs" dict "Page" $ "Current" "clues"}}
-{{if .HuntID}}<p><a href="{{path $ "/admin/clues"}}">Show every hunt's clues</a></p>{{end}}
-{{if .Clues}}<div rst-list>
-{{range .Clues}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/admin/clues/%d" .ID)) "Main" (printf "%s · %s" .Hunt.Name .Location.Name) "Sub" (or (truncate .Text 50) "No riddle") "StatusLabel" .Difficulty.Label "StatusTone" "neutral" "Menu" (list (dict "Label" "Edit" "Href" (path $ (printf "/admin/clues/%d/edit" .ID))) (dict "Label" "Delete…" "Href" (path $ (printf "/admin/clues/%d/delete" .ID)) "Danger" true))}}{{end}}
+{{/* Every clue, newest first, or one hunt's with ?hunt_id, as Rails'
+     table. */}}
+{{define "title"}}Admin - Clues{{end}}
+{{define "content"}}
+<div class="a-card a-head"><h2>Clues</h2><div class="a-actions">{{if .HuntID}}<a class="a-btn a-btn-gray" href="{{path $ "/admin/clues"}}">Show every hunt's clues</a>{{end}}<a class="a-btn a-btn-ruby" href="{{path $ (printf "/admin/clues/new%s" (huntQuery .HuntID))}}">New Clue</a></div></div>
+<div class="a-card">
+{{if .Clues}}<div class="a-table-wrap"><table class="a-table"><thead><tr><th>Hunt</th><th>Location</th><th>Description</th><th>Difficulty</th><th class="end">Actions</th></tr></thead><tbody>
+{{range .Clues}}<tr><td><a class="a-link" href="{{path $ (printf "/admin/hunts/%d" .Hunt.ID)}}">{{.Hunt.Name}}</a></td><td><a class="a-link" href="{{path $ (printf "/admin/locations/%d" .Location.ID)}}">{{.Location.Name}}</a></td><td>{{with .Text}}{{truncate . 50}}{{else}}<span class="a-muted">No riddle</span>{{end}}</td><td><span class="a-pill">{{.Difficulty.Label}}</span></td><td class="end"><div class="row-actions"><a class="a-btn a-btn-gray a-btn-xs" href="{{path $ (printf "/admin/clues/%d/edit" .ID)}}">Edit</a><a class="a-btn a-btn-red a-btn-xs" href="{{path $ (printf "/admin/clues/%d/delete" .ID)}}">Delete</a></div></td></tr>{{end}}
+</tbody></table></div>
+{{else}}<div class="a-empty"><p>No clues found.</p><a class="a-btn a-btn-ruby" href="{{path $ "/admin/clues/new"}}">Create your first clue</a></div>{{end}}
 </div>
-{{else}}{{template "empty-state" dict "L" $L "Title" "No clues found." "Body" "A clue sends players of a hunt to one location with a riddle." "ActionHref" (path $ "/admin/clues/new") "ActionLabel" "Create your first clue"}}{{end}}
 {{end}}

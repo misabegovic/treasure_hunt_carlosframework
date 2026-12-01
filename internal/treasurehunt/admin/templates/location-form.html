@@ -1,11 +1,9 @@
 {{/* New and edit location, one form: ID is 0 for a new location. */}}
-{{define "up"}}{{path $ "/admin/locations"}}{{end}}
-{{define "upLabel"}}Locations{{end}}
-{{define "title"}}{{if .ID}}Edit location{{else}}New location{{end}}{{end}}
+{{define "title"}}Admin - {{if .ID}}Edit Location{{else}}New Location{{end}}{{end}}
 {{define "content"}}{{$L := localizer $}}{{$form := .Form}}{{$errors := or .Errors (dict)}}
-{{template "page-header" dict "L" $L "Title" (or (and .ID "Edit location") "New location")}}
-{{template "admin-errors" dict "Page" $ "Errors" .Errors}}
-<section rst-box>
+<div class="a-card a-head"><h2>{{if .ID}}Edit Location{{else}}New Location{{end}}</h2><div class="a-actions"><a class="a-btn a-btn-gray" href="{{path $ "/admin/locations"}}">Back to Locations</a></div></div>
+<div class="a-card a-wide a-3xl">
+{{template "admin-errors" dict "Errors" .Errors}}
 <form rst-form method="post" action="{{if .ID}}{{path $ (printf "/admin/locations/%d" .ID)}}{{else}}{{path $ "/admin/locations"}}{{end}}">
 {{template "field-text" dict "L" $L "Name" "name" "Label" "Name" "Value" (index $form "name") "Error" (index $errors "name") "Required" true}}
 <div rst-field-row>
@@ -18,12 +16,12 @@
 </div>
 <div rst-field-row>
 {{template "field-select" dict "L" $L "ID" "difficulty" "Name" "difficulty" "Label" "Difficulty" "Options" (difficulties (index $form "difficulty")) "Error" (index $errors "difficulty") "Required" true}}
-{{template "field-text" dict "L" $L "Name" "unlock_radius" "Label" "Unlock radius (meters)" "Value" (index $form "unlock_radius") "Error" (index $errors "unlock_radius") "Hint" "50 when empty"}}
+{{template "field-text" dict "L" $L "Name" "unlock_radius" "Label" "Unlock Radius (meters)" "Value" (index $form "unlock_radius") "Error" (index $errors "unlock_radius")}}
 </div>
 {{template "field-textarea" dict "L" $L "Name" "description" "Label" "Description" "Value" (index $form "description") "Rows" 4}}
 {{template "field-textarea" dict "L" $L "Name" "reasoning" "Label" "Reasoning" "Value" (index $form "reasoning") "Rows" 4}}
-{{template "field-text" dict "L" $L "Name" "tags" "Label" "Tags" "Value" (index $form "tags") "Hint" "comma-separated, e.g. outdoor, park, family-friendly"}}
-{{template "form-foot" dict "L" $L "Submit" (or (and .ID "Update location") "Create location") "CancelHref" (or (and .ID (path $ (printf "/admin/locations/%d" .ID))) (path $ "/admin/locations")) "CancelLabel" "Cancel"}}
+{{template "field-text" dict "L" $L "Name" "tags" "Label" "Tags (comma-separated)" "Value" (index $form "tags") "Hint" "Enter tags separated by commas"}}
+{{template "form-foot" dict "L" $L "Submit" (or (and .ID "Update Location") "Create Location") "CancelHref" (or (and .ID (path $ (printf "/admin/locations/%d" .ID))) (path $ "/admin/locations")) "CancelLabel" "Cancel"}}
 </form>
-</section>
+</div>
 {{end}}

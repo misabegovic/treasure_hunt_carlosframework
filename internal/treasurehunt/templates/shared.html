@@ -1,6 +1,6 @@
 {{/* The app's own parts of the layout, one place for every page: the
-     brand, the sections, the person in the account card and the head
-     tags. A page overrides the layout's block only when it must. */}}
+     head tags, the player nav, the admin chrome, and the partials more
+     than one page draws. */}}
 
 {{define "app-head"}}{{with opt $ "Conference"}}<meta name="theme-color" content="{{.ThemeColor}}">
 <meta name="application-name" content="{{.ShortName}}">{{end}}
@@ -11,53 +11,75 @@
 <link rel="manifest" href="{{path $ "/manifest.webmanifest"}}">
 <link rel="stylesheet" href="{{path $ (asset "static/app.css")}}">{{end}}
 
-{{define "app-brand"}}<a rst-shell-brand href="{{path $ "/"}}"><img class="brand-logo" src="{{path $ (asset "static/logo.svg")}}" alt="{{with opt $ "Conference"}}{{.Name}}{{end}}" width="88" height="28"></a>{{end}}
-
-{{define "app-nav"}}{{$section := opt $ "Section"}}
-{{- if opt $ "SignedIn"}}<a id="nav-dashboard" href="{{path $ "/dashboard"}}"{{if eq $section "dashboard"}} aria-current="page"{{end}}>Dashboard</a>{{end}}
-<a id="nav-leaderboard" href="{{path $ "/leaderboard"}}"{{if eq $section "leaderboard"}} aria-current="page"{{end}}>Leaderboard</a>
-{{- if opt $ "SignedIn"}}{{with opt $ "Viewer"}}
-<a id="nav-team" href="{{if .Team}}{{path $ "/team"}}{{else}}{{path $ "/team/new"}}{{end}}"{{if eq $section "team"}} aria-current="page"{{end}}>{{with .Team}}<bdi>{{.Name}}</bdi>{{else}}Solo{{end}}</a>{{end}}{{end}}
-{{- if opt $ "Admin"}}
-<a id="nav-admin" href="{{path $ "/admin"}}"{{if eq $section "admin"}} aria-current="page"{{end}}>Admin</a>{{end}}
-{{- if not (opt $ "SignedIn")}}
-<a id="nav-login" href="{{path $ "/login"}}"{{if eq $section "login"}} aria-current="page"{{end}}>Log in</a>{{end}}
-{{end}}
-
-{{define "app-profile"}}{{$L := localizer $}}{{with opt $ "Viewer"}}<span rst-person-av aria-hidden="true">{{initial .User.DisplayName}}</span><span rst-person-name><bdi>{{.User.DisplayName}}</bdi></span>{{else}}<span rst-person-av="empty placeholder" aria-hidden="true"></span><span rst-person-name>{{T $L "rastrillo.ui.shell_account"}}</span>{{end}}{{end}}
-
-{{define "app-account"}}{{with opt $ "Viewer"}}<form data-busy="false" method="post" action="{{path $ "/logout"}}"><button rst-btn type="submit">Log out</button></form>{{else}}<a rst-btn href="{{path $ "/login"}}">Log in</a>{{end}}{{end}}
-
-{{define "app-foot"}}{{with opt $ "Conference"}}<p class="foot-line">{{if .WebsiteURL}}<a href="{{.WebsiteURL}}">{{.Name}}</a> · {{end}}{{.City}}</p>{{end}}{{end}}
-
-{{/* play-route — a route as a bar from the start to its X: Progress (the
-     play package's progress), Started (whether a run is under way), Done
-     (whether the X was reached) and Name (for the bar's label). The fill
-     is a class per step of ten: the CSP drops a style attribute. */}}
-{{define "play-route"}}<div class="route" role="progressbar" aria-valuenow="{{.Progress.Solved}}" aria-valuemin="0" aria-valuemax="{{.Progress.Total}}" aria-label="{{.Name}} progress">
-<span class="route-start" aria-hidden="true"></span>
-<span class="route-track"><span class="route-fill done-{{.Progress.Step}}"></span></span>
-<span class="route-x" aria-hidden="true">✕</span>
+{{/* app-nav — Rails' sticky nav: the logo, then Leaderboard, the team
+     chip or Solo, Admin, the player's name and Log out; or Log in. */}}
+{{define "app-nav"}}<nav class="nav" aria-label="Main">
+<div class="nav-inner">
+<a class="nav-logo" href="{{path $ "/"}}"><img src="{{path $ (asset "static/logo.svg")}}" alt="{{with opt $ "Conference"}}{{.Name}}{{end}}" width="88" height="28"></a>
+<div class="nav-links">
+<a class="nav-link" href="{{path $ "/leaderboard"}}">Leaderboard</a>
+{{with opt $ "Viewer"}}
+{{with .Team}}<a class="nav-team" href="{{path $ "/team"}}"><span class="initial">{{initial .Name}}</span><span class="nav-team-name"><bdi>{{.Name}}</bdi></span></a>
+{{else}}<a class="nav-link nav-solo" href="{{path $ "/team/new"}}">Solo</a>{{end}}
+{{if .User.Admin}}<a class="nav-link" href="{{path $ "/admin"}}">Admin</a>{{end}}
+<span class="nav-name"><bdi>{{.User.DisplayName}}</bdi></span>
+<form class="nav-logout-form" data-busy="false" method="post" action="{{path $ "/logout"}}"><button class="nav-logout" type="submit">Logout</button></form>
+{{else}}<a class="nav-login" href="{{path $ "/login"}}">Log in</a>{{end}}
 </div>
-<p class="route-legend"><span>Start</span><span>{{if .Started}}{{.Progress.Solved}} of {{end}}{{plural .Progress.Total "clue" "clues"}}</span><span>{{if opt . "Done"}}Reached X{{else}}X · ?{{end}}</span></p>{{end}}
+</div>
+</nav>{{end}}
 
-{{/* admin-tabs — the admin area's sections as a segmented strip of
-     links under each admin page's header. Current is the section's
-     name. */}}
-{{define "admin-tabs"}}{{$L := localizer .Page}}{{$page := .Page}}{{$current := .Current}}{{template "seg-tabs" dict "L" $L "Label" "Admin sections" "Items" (list
-  (dict "Label" "Dashboard" "Href" (path $page "/admin") "Current" (eq $current "dashboard"))
-  (dict "Label" "Locations" "Href" (path $page "/admin/locations") "Current" (eq $current "locations"))
-  (dict "Label" "Hunts" "Href" (path $page "/admin/hunts") "Current" (eq $current "hunts"))
-  (dict "Label" "Clues" "Href" (path $page "/admin/clues") "Current" (eq $current "clues"))
-  (dict "Label" "Attendees" "Href" (path $page "/admin/attendees") "Current" (eq $current "attendees"))
-  (dict "Label" "Teams" "Href" (path $page "/admin/teams") "Current" (eq $current "teams")))}}{{end}}
+{{/* admin-chrome — the admin layout's ruby sidebar on a desktop, and
+     its top bar with the sections as a row on a phone. */}}
+{{define "admin-chrome"}}{{$path := opt $ "Path"}}
+<div class="adm-top">
+<div class="adm-top-row"><h1>Admin Panel</h1><a href="{{path $ "/"}}">← Site</a></div>
+<nav class="adm-tabs" aria-label="Admin sections">{{template "admin-links" $}}</nav>
+</div>
+<aside class="adm-side">
+<div class="adm-side-head"><h1>Admin Panel</h1></div>
+<nav aria-label="Admin sections">{{template "admin-links" $}}</nav>
+<div class="adm-side-foot"><a href="{{path $ "/"}}">← Back to Site</a></div>
+</aside>{{end}}
 
-{{/* admin-errors — a form's problems as one alert above the fields, as
-     Rails listed them, for an admin to read before scrolling. */}}
-{{define "admin-errors"}}{{with .Errors}}{{$L := localizer $.Page}}<div rst-callout rst-tone="negative" role="alert"><span rst-callout-ic aria-hidden="true">{{icon "x-circle"}}</span><div rst-callout-body><strong>Please fix the following errors:</strong><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></div></div>{{end}}{{end}}
+{{define "admin-links"}}{{$path := opt $ "Path"}}<a href="{{path $ "/admin"}}"{{if eq $path "/admin"}} aria-current="page"{{end}}>Dashboard</a>
+<a href="{{path $ "/admin/locations"}}"{{if hasPrefix $path "/admin/locations"}} aria-current="page"{{end}}>Locations</a>
+<a href="{{path $ "/admin/hunts"}}"{{if hasPrefix $path "/admin/hunts"}} aria-current="page"{{end}}>Hunts</a>
+<a href="{{path $ "/admin/clues"}}"{{if hasPrefix $path "/admin/clues"}} aria-current="page"{{end}}>Clues</a>
+<a href="{{path $ "/admin/attendees"}}"{{if hasPrefix $path "/admin/attendees"}} aria-current="page"{{end}}>Attendees</a>
+<a href="{{path $ "/admin/teams"}}"{{if hasPrefix $path "/admin/teams"}} aria-current="page"{{end}}>Teams</a>{{end}}
+
+{{/* play-route — a route as Rails drew it: the start, a bar filled to
+     the progress with a pulsing marker while under way and a tick
+     between clues when there are twelve or fewer, and the X. Keys:
+     Progress (the play package's progress), Name (the bar's label),
+     Live (show the marker), Done (reached the X), Large, Small. */}}
+{{define "play-route"}}{{$p := .Progress}}<div class="route{{if opt . "Large"}} route-lg{{end}}{{if opt . "Done"}} route-done{{end}}" role="progressbar" aria-valuenow="{{$p.Solved}}" aria-valuemin="0" aria-valuemax="{{$p.Total}}" aria-label="{{.Name}} progress">
+<span class="route-start" aria-label="Start"></span>
+<span class="route-track p-{{$p.Percent}}{{if and (gt $p.Total 1) (le $p.Total 12)}} ticks-{{$p.Total}}{{end}}"><span class="route-fill"></span>{{if and (opt . "Live") (gt $p.Percent 0) (lt $p.Percent 100)}}<span class="route-here"></span>{{end}}</span>
+{{if opt . "Done"}}<span class="route-x route-x-done" aria-label="Reached X">{{icon "check"}}</span>
+{{else}}<span class="route-x{{if opt . "Small"}} route-x-small{{end}}{{if opt . "Glow"}} route-x-glow{{end}}" aria-label="Reward terminus">✕</span>{{end}}
+</div>{{end}}
+
+{{/* play-legend — the line under a route: Start, how far, the X. */}}
+{{define "play-legend"}}<div class="route-legend"><span>Start</span><span>{{if opt . "Started"}}{{.Progress.Solved}} of {{end}}{{plural .Progress.Total "clue" "clues"}}</span><span class="{{if opt . "Done"}}x-done{{else}}x{{end}}">{{if opt . "Done"}}Reached X{{else}}X · ?{{end}}</span></div>{{end}}
+
+{{/* meter — a thin ruby bar, for standings and a team's progress. */}}
+{{define "th-meter"}}<span class="meter{{if opt . "Full"}} meter-full{{end}} p-{{percent .Done .Total}}" role="progressbar" aria-valuenow="{{.Done}}" aria-valuemin="0" aria-valuemax="{{.Total}}" aria-label="{{.Name}} progress"><span></span></span>{{end}}
+
+{{/* admin-errors — a form's problems listed above it, as Rails did. */}}
+{{define "admin-errors"}}{{with .Errors}}<div class="a-errors" role="alert"><h3>Please fix the following errors:</h3><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></div>{{end}}{{end}}
 
 {{/* app-install — registers the service worker. Only the landing page
      and the dashboard load it, since every player passes through one of
      them and the worker then serves the whole app: a script of the
      app's own on a page keeps every rule of tokens.css. */}}
 {{define "app-install"}}<script type="module" src="{{path $ (asset "static/install.mjs")}}"></script>{{end}}
+
+{{define "arrow"}}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>{{end}}
+{{define "chevron"}}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12L6 8l4-4"/></svg>{{end}}
+{{define "chevron-right"}}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>{{end}}
+
+{{/* th-pager — Rails' "1–5 of 12" with Prev and Next, from a core.Pager
+     and its items; nothing when everything fits on one page. */}}
+{{define "th-pager"}}{{if .Items}}{{$from := add .Pager.Offset 1}}<div class="pager{{if opt . "Board"}} pager-board{{end}}"><span class="count">{{$from}}–{{.Pager.End}} of {{.Pager.Total}}</span><span class="turns">{{range .Items}}{{if eq .Rel "prev"}}<a href="{{.Href}}" rel="prev">← Prev</a>{{end}}{{end}}{{range .Items}}{{if eq .Rel "next"}}<a href="{{.Href}}" rel="next">Next →</a>{{end}}{{end}}</span></div>{{end}}{{end}}

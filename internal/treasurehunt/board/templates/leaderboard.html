@@ -1,30 +1,39 @@
-{{/* The standings: each playable hunt's board, five entries a page,
-     with the viewer's own entry pinned below when it is on another
-     page. The boards are one live region, so a claim anywhere refreshes
-     them. */}}
-{{define "up"}}{{path $ "/menu#nav-leaderboard"}}{{end}}
+{{/* The standings, as Rails drew them: each playable hunt's board, five
+     entries a page, with the viewer's own entry pinned below when it is
+     on another page. The boards are one live region, so a claim
+     anywhere refreshes them. */}}
 {{define "title"}}Leaderboard{{end}}
-{{define "content"}}{{$L := localizer $}}
-<p class="eyebrow">Standings</p>
-{{template "page-header" dict "L" $L "Title" "Leaderboard" "Sub" "Progress across all treasure hunts. First to finish either route claims it."}}
+{{define "content"}}
+<div class="scene">
+<div class="glow glow-tr glow-tr-wide" aria-hidden="true"></div>
+<div class="glow glow-left glow-left-wide" aria-hidden="true"></div>
+<div class="wrap wrap-4xl wrap-board">
+<header class="dash-head"><div><p class="eyebrow">Standings</p><h1 class="display display-5">Leaderboard</h1><p class="lede lede-grow">Progress across all treasure hunts. First to finish either route claims it.</p></div></header>
 {{template "region:boards" .}}
+</div>
+</div>
 {{end}}
 
-{{define "region:boards"}}{{$L := localizer $}}<div id="boards" {{.Live.Attrs .Topic}}>
-{{if not .Boards}}{{template "empty-state" dict "L" $L "Title" "No hunts yet." "Body" "The game hasn't started — check back soon."}}{{end}}
+{{define "region:boards"}}<div id="boards" {{.Live.Attrs .Topic}}>
+{{if not .Boards}}<div class="card board-empty"><p class="big">No hunts yet.</p><p>The game hasn't started — check back soon.</p></div>{{end}}
 {{range $index, $page := .Boards}}
 <section id="hunt-{{$page.Board.Hunt.ID}}" class="board">
-<div rst-box-head><h2>Route {{numeral $index}} · {{$page.Board.Hunt.Name}}</h2>{{with $page.Pager.Total}}<span class="board-count">{{plural . "explorer" "explorers"}}</span>{{end}}</div>
-{{if not $page.Board.Entries}}<section rst-box><p>No one has started this route yet. Be the first.</p></section>
-{{else}}<div rst-list>
-{{range $offset, $entry := $page.Shown}}{{template "board-entry" dict "L" $L "Entry" $entry "Rank" (add $page.Rank $offset) "Page" $}}{{end}}
-{{with $page.Mine}}<div class="board-mine">{{template "board-entry" dict "L" $L "Entry" . "Rank" $page.MyRank "Page" $}}</div>{{end}}
-</div>
-{{if $page.Items}}{{template "pagination" dict "L" $L "Items" $page.Items "Label" (printf "%s standings" $page.Board.Hunt.Name)}}{{end}}
-{{end}}
+<div class="board-head"><div><p class="eyebrow">Route {{numeral $index}}</p><h2 class="display display-3">{{$page.Board.Hunt.Name}}</h2></div>{{with $page.Pager.Total}}<p class="count">{{plural . "explorer" "explorers"}}</p>{{end}}</div>
+{{if not $page.Board.Entries}}<div class="card board-empty"><p>No one has started this route yet. Be the first.</p></div>
+{{else}}<div class="board-card">
+<ol class="rows">
+{{range $offset, $entry := $page.Shown}}{{template "board-entry" dict "Entry" $entry "Rank" (add $page.Rank $offset) "Page" $}}{{end}}
+{{with $page.Mine}}{{template "board-entry" dict "Entry" . "Rank" $page.MyRank "Page" $ "Pinned" true}}{{end}}
+</ol>
+{{template "th-pager" dict "Pager" $page.Pager "Items" $page.Items "Board" true}}
+</div>{{end}}
 </section>
 {{end}}
 </div>{{end}}
 
-{{define "board-entry"}}{{$L := .L}}{{$entry := .Entry}}{{$you := false}}{{with opt .Page "Viewer"}}{{$you = eq .StandingKey $entry.Key}}{{end}}
-<div rst-row class="board-entry{{if $you}} board-you{{end}}"><span rst-row-lead data-lead="{{if lt .Rank 3}}accent{{else}}neutral{{end}}" aria-label="{{ordinal (add .Rank 1)}} place">{{medal .Rank}}</span><span rst-row-main><span><bdi>{{$entry.Name}}</bdi>{{if $entry.Team}} {{template "badge" dict "L" $L "Label" (printf "%d crew" $entry.MemberCount)}}{{end}}{{if $entry.Completed}} {{template "badge" dict "L" $L "Label" "Finished" "Tone" "positive"}}{{end}}{{if $you}} {{template "badge" dict "L" $L "Label" "You"}}{{end}}</span><span class="board-meter">{{template "meter" dict "L" $L "Percent" (percent $entry.Solved $entry.Total) "Text" (printf "%d/%d" $entry.Solved $entry.Total)}}</span></span></div>{{end}}
+{{define "board-entry"}}{{$entry := .Entry}}{{$you := false}}{{with opt .Page "Viewer"}}{{$you = eq .StandingKey $entry.Key}}{{end}}
+<li class="row{{if $you}} you{{end}}{{if opt . "Pinned"}} pinned{{end}}">
+<div class="place">{{if and (lt .Rank 3) (not (opt . "Pinned"))}}<span class="medal" aria-label="{{ordinal (add .Rank 1)}} place">{{medal .Rank}}</span>{{else}}<span class="num" aria-label="{{ordinal (add .Rank 1)}} place">{{printf "%02d" (add .Rank 1)}}</span>{{end}}</div>
+<div class="who"><span class="name"><bdi>{{$entry.Name}}</bdi></span>{{if $entry.Team}}<span class="crew">{{$entry.MemberCount}} crew</span>{{end}}{{if $entry.Completed}}<span class="badge badge-done">Finished</span>{{end}}{{if $you}}<span class="badge badge-you">You</span>{{end}}</div>
+<div class="progress">{{template "th-meter" dict "Done" $entry.Solved "Total" $entry.Total "Name" $entry.Name}}<span class="tally">{{$entry.Solved}}/{{$entry.Total}}</span></div>
+</li>{{end}}

@@ -28,14 +28,6 @@ func (deps *Deps) create(visit *action.Visit) {
 	visit.Redirect(string(core.TeamPage))
 }
 
-func (deps *Deps) joinForm(visit *action.Visit) {
-	if inTeam(visit) {
-		return
-	}
-	visit.Render("teams/join", http.StatusOK, map[string]any{
-		"Section": "team"})
-}
-
 func (deps *Deps) join(visit *action.Visit) {
 	parsed, err := visit.ReadForm(form.Field{Name: "invite_code"})
 	if visit.Refused(err) {
@@ -43,7 +35,7 @@ func (deps *Deps) join(visit *action.Visit) {
 	}
 	team, err := deps.Game.JoinTeam(visit.Context(), viewer(visit).User.ID,
 		parsed.String("invite_code"))
-	if alerted(visit, err, string(joinPage)) {
+	if alerted(visit, err, string(core.NewTeamPage)) {
 		return
 	}
 	deps.Notify(standingsTopic)

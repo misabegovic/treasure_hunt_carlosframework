@@ -1,92 +1,114 @@
-{{/* One adventure: the clue to find, the location check and the claim,
-     hints, the clues solved, and at the end the treasure. */}}
-{{define "up"}}{{path $ (printf "/hunts/%d" .Play.Hunt.ID)}}{{end}}
-{{define "upLabel"}}Brief{{end}}
+{{/* One adventure, as Rails drew it: the mission header and route, the
+     clue with its hints, the clues solved, at the end the treasure, and
+     the check-in bar fixed to the bottom while a clue is open. */}}
 {{define "title"}}{{.Play.Hunt.Name}}{{end}}
 {{define "head"}}<script defer src="{{path $ (asset "static/adventure.js")}}"></script>{{end}}
-{{define "content"}}{{$L := localizer $}}{{$play := .Play}}{{$adventure := $play.Adventure}}{{$playing := eq $adventure.Status "in_progress"}}
-{{template "back-nav" dict "L" $L "Href" (path $ (printf "/hunts/%d" $play.Hunt.ID)) "Label" "Back to brief"}}
+{{define "content"}}{{$play := .Play}}{{$adventure := $play.Adventure}}{{$playing := eq $adventure.Status "in_progress"}}
+<div class="scene">
+<div class="glow glow-tr" aria-hidden="true"></div>
+<div class="mapgrid" aria-hidden="true"></div>
+<div class="wrap wrap-2xl adv">
+<nav class="adv-nav" aria-label="Adventure">
+<a class="link-back" href="{{path $ (printf "/hunts/%d" $play.Hunt.ID)}}">{{template "chevron"}}Back to brief</a>
+{{if $playing}}<a class="btn btn-quiet" href="{{path $ (printf "/adventures/%d/abandon" $adventure.ID)}}">Abandon</a>{{end}}
+</nav>
+<header class="adv-head">
 <p class="eyebrow">Mission · {{$adventure.Status.Label}}</p>
-{{template "page-header" dict "L" $L "Title" $play.Hunt.Name}}
-<p class="chips">{{template "badge" dict "L" $L "Label" (printf "%d / %d clues" $play.Progress.Solved $play.Progress.Total)}} {{template "badge" dict "L" $L "Label" (printf "%s used" (plural $adventure.HintsUsed "hint" "hints"))}}{{with $play.Viewer.Team}} {{template "badge" dict "L" $L "Label" .Name "Tone" "positive"}}{{end}}</p>
-{{if and $playing $play.Progress.Total}}{{template "play-route" dict "L" $L "Progress" $play.Progress "Started" true "Name" "Hunt"}}{{end}}
-{{if $play.AllSolved}}{{template "play-finale" dict "L" $L "Play" $play "Page" $}}{{end}}
-{{with $play.Current}}{{template "play-clue" dict "L" $L "Play" $play "Clue" . "Page" $}}{{end}}
+<h1 class="display display-4">{{$play.Hunt.Name}}</h1>
+<div class="chips">
+<span class="chip tabular">{{$play.Progress.Solved}} / {{$play.Progress.Total}} clues</span>
+<span class="chip chip-ruby">{{plural $adventure.HintsUsed "hint" "hints"}} used</span>
+{{with $play.Viewer.Team}}<span class="chip"><span class="initial initial-sm">{{initial .Name}}</span><bdi>{{.Name}}</bdi></span>{{end}}
+</div>
+{{if and $playing $play.Progress.Total}}{{template "play-route" dict "Progress" $play.Progress "Name" "Hunt" "Live" true "Small" true "Glow" $play.AllSolved}}{{end}}
+</header>
+{{if $play.AllSolved}}{{template "play-finale" dict "Play" $play "Page" $}}{{end}}
+{{with $play.Current}}{{template "play-clue" dict "Play" $play "Clue" . "Page" $}}{{end}}
 {{if $play.Solved}}
-<div rst-box-head><h2>Solved · {{len $play.Solved}}</h2></div>
-<div rst-list>
-{{range $play.Solved}}<div rst-row><span rst-row-lead data-lead="positive" aria-hidden="true">✓</span><span rst-row-main><span><bdi>{{.Location.Name}}</bdi></span><small rst-row-sub>{{.Location.City}} · {{.Location.Country}}</small>{{with .Description}}<span class="solved-text">{{.}}</span>{{end}}{{with .FunFact}}<details class="fun-fact"><summary>Fun fact</summary><p>{{.}}</p></details>{{end}}</span></div>
+<section>
+<p class="eyebrow eyebrow-quiet">Solved · {{len $play.Solved}}</p>
+<ol class="solved-list">
+{{range $play.Solved}}<li class="solved">
+<div class="solved-top"><span class="tick">{{icon "check"}}</span><div><h3 class="display">{{.Location.Name}}</h3><p class="where">{{.Location.City}} · {{.Location.Country}}</p></div></div>
+{{with .Description}}<p class="story">{{.}}</p>{{end}}
+{{with .FunFact}}<details><summary><span class="show">Show</span><span class="hide">Hide</span>&nbsp;fun fact</summary><p>{{.}}</p></details>{{end}}
+</li>
+{{end}}
+</ol>
+</section>
 {{end}}
 </div>
-{{end}}
-{{if $playing}}<p class="abandon"><a rst-btn="ghost" href="{{path $ (printf "/adventures/%d/abandon" $adventure.ID)}}">Abandon adventure…</a></p>{{end}}
+{{with $play.Current}}{{template "play-actionbar" dict "Play" $play "Page" $}}{{end}}
+</div>
 {{end}}
 
-{{define "play-clue"}}{{$L := .L}}{{$play := .Play}}{{$clue := .Clue}}{{$page := .Page}}{{$id := $play.Adventure.ID}}
-<div rst-box-head><h2>Clue {{$play.ClueNumber}} · Up next</h2></div>
-<section rst-box class="clue">
-<h3 class="clue-title">{{if $clue.Title}}{{$clue.Title}}{{else}}Clue {{$play.ClueNumber}}{{end}}</h3>
+{{define "play-clue"}}{{$play := .Play}}{{$clue := .Clue}}{{$page := .Page}}{{$id := $play.Adventure.ID}}
+<section class="clue">
+<div class="clue-tag"><span class="dot-live dot-live-lg"></span><p class="eyebrow">Clue {{$play.ClueNumber}} · Up next</p></div>
+<h2 class="display display-3">{{if $clue.Title}}{{$clue.Title}}{{else}}Clue {{$play.ClueNumber}}{{end}}</h2>
 <p class="riddle">{{$clue.Text}}</p>
-{{with opt $page "Check"}}<p class="check check-{{.Level}}" role="status">{{.Message}}</p>{{end}}
+{{if $clue.Hints}}
+<div class="hints">
+<div class="hints-top"><p class="eyebrow">Hints</p>
+{{if eq (len $play.Hints) (len $clue.Hints)}}<button class="btn btn-ruby hint-btn" type="button" disabled>{{icon "lightbulb"}} All hints revealed</button>
+{{else}}<form method="post" action="{{path $page (printf "/adventures/%d/increment_hint_usage" $id)}}"><button class="btn btn-ruby hint-btn" type="submit"{{if $play.HintWait}} disabled data-countdown-unlocks{{end}}>{{icon "lightbulb"}} Reveal hint</button></form>{{end}}
+</div>
+{{with $play.HintWait}}<p class="cooldown" data-countdown="{{.UTC.Format "2006-01-02T15:04:05Z07:00"}}">Next hint at <time datetime="{{.UTC.Format "2006-01-02T15:04:05Z07:00"}}">{{.Format "15:04"}}</time></p>{{end}}
+{{if $play.Hints}}<div class="revealed"><p class="eyebrow">Revealed</p><ul>{{range $play.Hints}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+</div>
+{{end}}
+{{if $play.Viewer.User.Admin}}
+<div class="override"><p class="eyebrow">Admin override</p><a class="btn btn-amber btn-block" href="{{path $page (printf "/adventures/%d/force_claim" $id)}}">Force Claim</a></div>
+{{with $play.Debug}}<div class="debug"><p class="eyebrow">Debug</p>
+<p><strong>Your Location:</strong> {{printf "%.6f, %.6f" .Lat .Long}}</p>
+<p><strong>Clue Location:</strong> {{printf "%.6f, %.6f" .ClueLat .ClueLong}}</p>
+<p><strong>Distance:</strong> {{printf "%.2f" .Distance}} meters</p>
+{{with .Accuracy}}<p><strong>GPS Accuracy:</strong> {{accuracy .}}</p>{{end}}
+<p><strong>Unlock Radius:</strong> {{.Radius}} meters</p></div>{{end}}
+{{end}}
+</section>
+{{end}}
+
+{{define "play-actionbar"}}{{$play := .Play}}{{$page := .Page}}{{$id := $play.Adventure.ID}}
+<div class="actionbar">
+<div class="actionbar-inner">
+{{with opt $page "Check"}}<p class="status status-{{.Level}}" role="status">{{.Message}}</p>{{end}}
+<div data-locate-status role="status" aria-live="polite"></div>
 {{if $play.ClaimOpen}}<form method="post" action="{{path $page (printf "/adventures/%d/claim_clue" $id)}}">
 <input type="hidden" name="claim_token" value="{{$play.Adventure.ClaimToken}}">
-<button rst-btn="primary lg" type="submit">Claim the clue</button>
+<button class="btn btn-accent btn-xl btn-block" type="submit">{{icon "check"}} Claim the clue</button>
 </form>{{end}}
 <form method="post" action="{{path $page (printf "/adventures/%d/check_location" $id)}}" data-locate>
 <input type="hidden" name="latitude" value="">
 <input type="hidden" name="longitude" value="">
 <input type="hidden" name="accuracy" value="">
-<button rst-btn="{{if $play.ClaimOpen}}secondary{{else}}primary{{end}} lg" type="submit" data-busy-label="Checking…">Check if I'm close</button>
+<button class="btn btn-ruby btn-xl btn-block" type="submit" data-busy-label="Checking…">{{icon "map-pin"}} Check if I'm close</button>
 </form>
-<div data-locate-status role="status" aria-live="polite"></div>
 <noscript><p>Checking in needs your phone's location, which this page asks for with JavaScript. Turn JavaScript on to play.</p></noscript>
-</section>
-{{if $clue.Hints}}
-<div rst-box-head><h2>Hints</h2></div>
-<section rst-box class="hints">
-{{if eq (len $play.Hints) (len $clue.Hints)}}<p>All hints revealed.</p>
-{{else if $play.HintWait}}<p data-countdown="{{$play.HintWait.UTC.Format "2006-01-02T15:04:05Z07:00"}}">Next hint at <time datetime="{{$play.HintWait.UTC.Format "2006-01-02T15:04:05Z07:00"}}">{{date $L $play.HintWait "time"}}</time>.</p>
-<form method="post" action="{{path $page (printf "/adventures/%d/increment_hint_usage" $id)}}"><button rst-btn type="submit" disabled data-countdown-unlocks>Reveal hint</button></form>
-{{else}}<form method="post" action="{{path $page (printf "/adventures/%d/increment_hint_usage" $id)}}"><button rst-btn type="submit">Reveal hint</button></form>{{end}}
-{{if $play.Hints}}<p class="eyebrow">Revealed</p>
-<ul class="hint-list">{{range $play.Hints}}<li>{{.}}</li>{{end}}</ul>{{end}}
-</section>
-{{end}}
-{{if $play.Viewer.User.Admin}}
-<div rst-box-head><h2>Admin override</h2></div>
-<section rst-box>
-<p><a rst-btn="danger" href="{{path $page (printf "/adventures/%d/force_claim" $id)}}">Force claim…</a></p>
-{{with $play.Debug}}{{template "detail-list" dict "L" $L "Items" (list
-  (dict "Label" "Last check" "Value" (printf "%.6f, %.6f" .Lat .Long) "Mono" true)
-  (dict "Label" "Clue location" "Value" (printf "%.6f, %.6f" .ClueLat .ClueLong) "Mono" true)
-  (dict "Label" "Distance" "Value" (printf "%.2f meters" .Distance))
-  (dict "Label" "GPS accuracy" "Value" (accuracy .Accuracy))
-  (dict "Label" "Unlock radius" "Value" (printf "%d meters" .Radius)))}}{{end}}
-</section>
-{{end}}
+</div>
+</div>
 {{end}}
 
-{{define "play-finale"}}{{$L := .L}}{{$play := .Play}}{{$hunt := $play.Hunt}}{{$page := .Page}}
-<section rst-box class="finale">
+{{define "play-finale"}}{{$play := .Play}}{{$hunt := $play.Hunt}}{{$page := .Page}}
+<section class="finale">
 <p class="eyebrow">✦ Route cleared ✦</p>
-{{if $hunt.CompletionMessage}}<p class="lead">{{$hunt.CompletionMessage}}</p>
-{{else}}<h2>Congratulations, Rubyist.</h2>
-<p>All clues solved. The X is yours to claim.</p>{{end}}
+{{if $hunt.CompletionMessage}}<p class="message">{{$hunt.CompletionMessage}}</p>
+{{else}}<h2 class="display display-4">Congratulations, Rubyist.</h2>
+<p class="sub">All clues solved. The X is yours to claim.</p>{{end}}
 </section>
 {{if $hunt.HasTreasure}}
-<section rst-box class="treasure no-select">
-<p class="watermark">{{$play.Viewer.User.Email}}</p>
-<p class="eyebrow">X marks the spot</p>
-<h2>Mission complete.</h2>
-{{if $hunt.TreasureImageKey}}<figure><img class="treasure-photo" src="{{path $page (printf "/hunts/%d/treasure_image" $hunt.ID)}}" alt="Treasure claim QR code"><figcaption>Show or scan this code at the spot</figcaption></figure>{{end}}
-{{if $hunt.TreasureClaimed}}{{template "callout" dict "L" $L "Title" "Already claimed" "Body" (printf "%s got here first." $hunt.TreasureClaimedBy) "Tone" "warning"}}{{end}}
-<ol class="steps">
-<li><strong>Get to the spot.</strong> {{$hunt.TreasureLocation}}</li>
-{{with $hunt.TreasureAccessCode}}<li><strong>Show this code.</strong> <span class="code">{{.}}</span></li>{{end}}
-{{with $hunt.TreasureHint}}<li><strong>Look for this.</strong> {{.}}</li>{{end}}
+<section class="treasure">
+<div class="treasure-head"><span class="mark" aria-hidden="true">{{$play.Viewer.User.Email}}</span><p class="eyebrow">X marks the spot</p><h3 class="display display-3">Mission complete.</h3></div>
+{{if $hunt.TreasureImageKey}}<figure class="treasure-photo"><div><img src="{{path $page (printf "/hunts/%d/treasure_image" $hunt.ID)}}" alt="Treasure claim QR code"></div><figcaption>Show or scan this code at the spot</figcaption></figure>{{end}}
+{{if $hunt.TreasureClaimed}}<div class="claimed"><p class="eyebrow">Already claimed</p><p class="who">{{$hunt.TreasureClaimedBy}} got here first.</p></div>{{end}}
+{{with $hunt.CompletionMessage}}<p class="story">{{.}}</p>{{end}}
+<ol class="legs">
+<li class="leg"><div class="leg-top"><span class="leg-n">1</span><p class="eyebrow">Get to the spot</p></div><p class="body">{{$hunt.TreasureLocation}}</p></li>
+{{with $hunt.TreasureAccessCode}}<li class="leg leg-code"><div class="leg-top"><span class="leg-n">2</span><p class="eyebrow">Show this code</p></div><p class="code">{{.}}</p></li>{{end}}
+{{with $hunt.TreasureHint}}<li class="leg"><div class="leg-top"><span class="leg-n">{{if $hunt.TreasureAccessCode}}3{{else}}2{{end}}</span><p class="eyebrow">Look for this</p></div><p class="body">{{.}}</p></li>{{end}}
 </ol>
-{{with $play.Viewer.Team}}<p><strong>Shared with <bdi>{{.Name}}</bdi>:</strong> {{range $index, $member := $play.Members}}{{if $index}}, {{end}}<bdi>{{$member.DisplayName}}</bdi>{{end}}</p>{{end}}
-<p class="eyebrow">First to arrive claims it</p>
+{{with $play.Viewer.Team}}<div class="shared"><p class="eyebrow">Shared with <bdi>{{.Name}}</bdi></p><p class="names">{{range $index, $member := $play.Members}}{{if $index}}, {{end}}<bdi>{{$member.DisplayName}}</bdi>{{end}}</p></div>{{end}}
+<p class="final">First to arrive claims it</p>
 </section>
 {{end}}
 {{end}}

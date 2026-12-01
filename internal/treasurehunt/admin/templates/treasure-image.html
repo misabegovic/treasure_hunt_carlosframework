@@ -1,17 +1,14 @@
 {{/* Uploading the treasure photo, shown to finishers so they know what
-     to look for. */}}
-{{define "up"}}{{path $ (printf "/admin/hunts/%d" .Hunt.ID)}}{{end}}
-{{define "upLabel"}}Hunt{{end}}
-{{define "title"}}Treasure photo{{end}}
+     to look for. Rails had this field on the hunt's edit form. */}}
+{{define "title"}}Admin - Treasure Photo{{end}}
 {{define "content"}}{{$L := localizer $}}
-{{template "back-nav" dict "L" $L "Href" (path $ (printf "/admin/hunts/%d" .Hunt.ID)) "Label" .Hunt.Name}}
-{{template "page-header" dict "L" $L "Title" "Treasure photo" "Sub" "Shown on the reveal screen so the finder knows exactly what they're looking for."}}
-<section rst-box>
-{{with .Hunt.TreasureImageKey}}<figure><img class="treasure-photo" src="{{path $ (printf "/hunts/%d/treasure_image" $.Hunt.ID)}}" alt="Current treasure photo"><figcaption>The current photo</figcaption></figure>{{end}}
+<div class="a-card a-head"><h2>Treasure Photo</h2><div class="a-actions"><a class="a-btn a-btn-gray" href="{{path $ (printf "/admin/hunts/%d" .Hunt.ID)}}">Back to {{.Hunt.Name}}</a></div></div>
+<div class="a-card a-wide a-3xl">
+{{with .Hunt.TreasureImageKey}}<p><img class="a-photo" src="{{path $ (printf "/hunts/%d/treasure_image" $.Hunt.ID)}}" alt="Current treasure photo"></p>{{end}}
 {{template "form-error" (withL (opt $ "Error") $L)}}
 <form rst-form method="post" enctype="multipart/form-data" action="{{path $ (printf "/admin/hunts/%d/treasure_image" .Hunt.ID)}}">
-<div rst-field><label rst-label for="treasure_image">Photo</label><input id="treasure_image" name="treasure_image" type="file" accept="image/*" required></div>
+<div rst-field><label rst-field-label for="treasure_image">Treasure Photo</label><input class="a-file" id="treasure_image" name="treasure_image" type="file" accept="image/*" required aria-describedby="treasure_image-hint"><small rst-field-hint id="treasure_image-hint">Photo shown on the reveal screen so the finder knows exactly what they're looking for.</small></div>
 {{template "form-foot" dict "L" $L "Submit" "Save photo" "CancelHref" (path $ (printf "/admin/hunts/%d" .Hunt.ID)) "CancelLabel" "Cancel"}}
 </form>
-</section>
+</div>
 {{end}}

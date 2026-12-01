@@ -1,12 +1,11 @@
-{{/* Every location, newest first. */}}
-{{define "up"}}{{path $ "/admin"}}{{end}}
-{{define "upLabel"}}Admin{{end}}
-{{define "title"}}Locations{{end}}
+{{/* Every location, newest first, as Rails' table. */}}
+{{define "title"}}Admin - Locations{{end}}
 {{define "content"}}{{$L := localizer $}}
-{{template "page-header" dict "L" $L "Title" "Locations" "ActionHref" (path $ "/admin/locations/new") "ActionLabel" "New location" "ActionIcon" "plus"}}
-{{template "admin-tabs" dict "Page" $ "Current" "locations"}}
-{{if .Locations}}<div rst-list>
-{{range .Locations}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/admin/locations/%d" .ID)) "Main" .Name "Sub" (printf "%s · %s · %s · %s" .City .Country .Difficulty.Label (radius .UnlockRadius)) "Menu" (list (dict "Label" "Edit" "Href" (path $ (printf "/admin/locations/%d/edit" .ID))) (dict "Label" "Delete…" "Href" (path $ (printf "/admin/locations/%d/delete" .ID)) "Danger" true))}}{{end}}
+<div class="a-card a-head"><h2>Locations</h2><div class="a-actions"><a class="a-btn a-btn-ruby" href="{{path $ "/admin/locations/new"}}">New Location</a></div></div>
+<div class="a-card">
+{{if .Locations}}<div class="a-table-wrap"><table class="a-table"><thead><tr><th>Name</th><th>City</th><th>Country</th><th>Difficulty</th><th>Unlock Radius</th><th class="end">Actions</th></tr></thead><tbody>
+{{range .Locations}}<tr><td><a class="a-link" href="{{path $ (printf "/admin/locations/%d" .ID)}}">{{.Name}}</a></td><td>{{.City}}</td><td>{{.Country}}</td><td><span class="a-pill">{{.Difficulty.Label}}</span></td><td>{{radius .UnlockRadius}}</td><td class="end"><div class="row-actions"><a class="a-btn a-btn-gray a-btn-xs" href="{{path $ (printf "/admin/locations/%d/edit" .ID)}}">Edit</a><a class="a-btn a-btn-red a-btn-xs" href="{{path $ (printf "/admin/locations/%d/delete" .ID)}}">Delete</a></div></td></tr>{{end}}
+</tbody></table></div>
+{{else}}<div class="a-empty"><p>No locations found.</p><a class="a-btn a-btn-ruby" href="{{path $ "/admin/locations/new"}}">Create your first location</a></div>{{end}}
 </div>
-{{else}}{{template "empty-state" dict "L" $L "Title" "No locations found." "Body" "Locations are the real places clues send players to." "ActionHref" (path $ "/admin/locations/new") "ActionLabel" "Create your first location"}}{{end}}
 {{end}}

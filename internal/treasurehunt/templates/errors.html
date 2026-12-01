@@ -1,4 +1,3 @@
-{{/* The app's error page, drawn by ErrorPage.
-     Hand the partial Title, Body, HomeHref or BackHref to change its
-     wording; ui/partials/error-page.html says what it accepts. */}}
+{{/* The app's error page, drawn by ErrorPage: the framework's partial,
+     styled for whichever area the path is in. */}}
 {{define "content"}}{{$L := localizer $}}{{template "error-page" dict "L" $L "Status" .Status "Ref" .Ref "HomeHref" (path $ "/")}}{{end}}

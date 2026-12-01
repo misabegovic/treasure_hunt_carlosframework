@@ -1,17 +1,16 @@
 {{/* Adding one attendee: a random password is made and shown once. */}}
-{{define "up"}}{{path $ "/admin/attendees"}}{{end}}
-{{define "upLabel"}}Attendees{{end}}
-{{define "title"}}Add attendee{{end}}
+{{define "title"}}Admin - Add Attendee{{end}}
 {{define "content"}}{{$L := localizer $}}{{$form := .Form}}{{$errors := or .Errors (dict)}}
-{{template "page-header" dict "L" $L "Title" "Add attendee"}}
-<section rst-box>
+<div class="a-head"><h2 class="a-title a-title-bold">Add Attendee</h2></div>
+<div class="a-card a-wide a-3xl">
+{{template "admin-errors" dict "Errors" .Errors}}
 <form rst-form method="post" action="{{path $ "/admin/attendees"}}">
 <div rst-field-row>
-{{template "field-text" dict "L" $L "Name" "first_name" "Label" "First name" "Value" (index $form "first_name") "Autofocus" true}}
-{{template "field-text" dict "L" $L "Name" "last_name" "Label" "Last name" "Value" (index $form "last_name")}}
+{{template "field-text" dict "L" $L "Name" "first_name" "Label" "First Name" "Value" (index $form "first_name") "Autofocus" true}}
+{{template "field-text" dict "L" $L "Name" "last_name" "Label" "Last Name" "Value" (index $form "last_name")}}
 </div>
-{{template "field-text" dict "L" $L "Name" "email" "Label" "Email" "Type" "email" "Value" (index $form "email") "Error" (index $errors "email") "Hint" "a random password will be generated" "Required" true}}
-{{template "form-foot" dict "L" $L "Submit" "Create attendee" "CancelHref" (path $ "/admin/attendees") "CancelLabel" "Cancel"}}
+{{template "field-text" dict "L" $L "Name" "email" "Label" "Email" "Type" "email" "Value" (index $form "email") "Error" (index $errors "email") "Hint" "A random password will be auto-generated" "Required" true}}
+{{template "form-foot" dict "L" $L "Submit" "Create Attendee" "CancelHref" (path $ "/admin/attendees") "CancelLabel" "Cancel"}}
 </form>
-</section>
+</div>
 {{end}}

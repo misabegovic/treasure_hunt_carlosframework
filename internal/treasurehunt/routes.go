@@ -14,7 +14,6 @@ import (
 )
 
 const livePage action.Path = "/live"
-const menuPage action.Path = "/menu"
 
 // Routes registers everything the app serves. The API and MCP are outside
 // the page group: a bearer token is their only credential, so they get no
@@ -35,7 +34,6 @@ func Routes(routes *action.Routes, app *App) {
 		guarded.Guard("viewer", app.viewer)
 		app.mountSignin(guarded)
 		guarded.Get(core.HomePage, app.home)
-		guarded.Get(menuPage, app.menu)
 		guarded.Handle(http.MethodGet, livePage, app.live.Handler(), "live")
 		play.Mount(guarded, app.play, app.sessions.Require)
 		teams.Mount(guarded, app.teams, app.sessions.Require)

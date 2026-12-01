@@ -1,17 +1,13 @@
-{{/* One team: its members and its progress per hunt. */}}
-{{define "up"}}{{path $ "/admin/teams"}}{{end}}
-{{define "upLabel"}}Teams{{end}}
-{{define "title"}}{{.Team.Name}}{{end}}
-{{define "content"}}{{$L := localizer $}}
-{{template "back-nav" dict "L" $L "Href" (path $ "/admin/teams") "Label" "Back to teams"}}
-{{template "page-header" dict "L" $L "Title" .Team.Name "Sub" (printf "Invite code %s · created %s" .Team.InviteCode (date $L .Team.CreatedAt "stamp"))}}
-<div rst-box-head><h2>Members ({{len .Members}})</h2></div>
-<div rst-list>
-{{range .Members}}<div rst-row><span rst-row-main><span><bdi>{{.Email}}</bdi></span>{{if .FirstName}}<small rst-row-sub><bdi>{{.DisplayName}}</bdi></small>{{end}}</span></div>{{end}}
+{{/* One team: its members and its progress per hunt, as Rails drew it. */}}
+{{define "title"}}Admin - {{.Team.Name}}{{end}}
+{{define "content"}}
+<p><a class="a-link" href="{{path $ "/admin/teams"}}">← Back to Teams</a></p>
+<div class="a-head"><div><h2 class="a-title a-title-bold"><bdi>{{.Team.Name}}</bdi></h2><p class="a-sub">Invite code: <span class="a-mono">{{.Team.InviteCode}}</span></p></div><span class="a-sub">Created {{.Team.CreatedAt.Format "Jan 02, 2006 15:04"}}</span></div>
+<div class="a-cols">
+<div class="a-card"><h3 class="a-h3">Members ({{len .Members}})</h3>
+<ul class="a-list">{{range .Members}}<li><span class="a-strong"><bdi>{{.Email}}</bdi></span>{{if .FirstName}}<span class="a-sub"><bdi>{{.DisplayName}}</bdi></span>{{end}}</li>{{end}}</ul></div>
+<div class="a-card"><h3 class="a-h3">Hunt Progress</h3>
+{{if .Progress}}<div class="a-progress-list">{{range .Progress}}<div><div class="a-progress-top"><span class="a-strong">{{.Hunt.Name}}</span><span>{{.Solved}}/{{.Total}}{{if .Completed}} <span class="a-done">Completed</span>{{end}}</span></div><div class="a-progress p-{{percent .Solved .Total}}"><span></span></div></div>{{end}}</div>
+{{else}}<p class="a-sub">No hunts started yet.</p>{{end}}</div>
 </div>
-<div rst-box-head><h2>Hunt progress</h2></div>
-{{if .Progress}}<div rst-list>
-{{range .Progress}}<div rst-row><span rst-row-main><span><bdi>{{.Hunt.Name}}</bdi>{{if .Completed}} {{template "badge" dict "L" $L "Label" "Completed" "Tone" "positive"}}{{end}}</span><span class="board-meter">{{template "meter" dict "L" $L "Percent" (percent .Solved .Total) "Text" (printf "%d/%d" .Solved .Total)}}</span></span></div>{{end}}
-</div>
-{{else}}<section rst-box><p>No hunts started yet.</p></section>{{end}}
 {{end}}

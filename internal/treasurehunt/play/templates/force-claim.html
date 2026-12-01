@@ -1,12 +1,12 @@
-{{/* An admin solving a player's clue for them, past the location check. */}}
-{{define "up"}}{{path $ (printf "/adventures/%d" .Adventure.ID)}}{{end}}
-{{define "upLabel"}}Adventure{{end}}
+{{/* An admin solving a player's clue for them, past the location check.
+     Rails asked in a modal; here the same card is a page of its own. */}}
 {{define "title"}}Force claim?{{end}}
-{{define "content"}}{{$L := localizer $}}
-{{template "back-nav" dict "L" $L "Href" (path $ (printf "/adventures/%d" .Adventure.ID)) "Label" "Back to the adventure"}}
-{{template "page-header" dict "L" $L "Title" "Force claim?"}}
-<section rst-box>
+{{define "content"}}{{$L := localizer $}}{{$back := path $ (printf "/adventures/%d" .Adventure.ID)}}
+<div class="confirm confirm-amber">
+<div class="confirm-card" role="dialog" aria-labelledby="force-title">
+<h1 id="force-title">Force Claim?</h1>
 <p>This bypasses location verification. Cannot be undone.</p>
-{{template "confirm-form" dict "L" $L "Action" (path $ (printf "/adventures/%d/force_claim" .Adventure.ID)) "Label" "Force claim" "Danger" true "CancelHref" (path $ (printf "/adventures/%d" .Adventure.ID)) "CancelLabel" "Cancel"}}
-</section>
+{{template "confirm-form" dict "L" $L "Action" (path $ (printf "/adventures/%d/force_claim" .Adventure.ID)) "Label" "Force Claim" "Danger" true "CancelHref" $back "CancelLabel" "Cancel"}}
+</div>
+</div>
 {{end}}

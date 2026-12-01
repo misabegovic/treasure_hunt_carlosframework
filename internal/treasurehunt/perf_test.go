@@ -97,8 +97,7 @@ var perfExpect = map[string]int{
 	"/login": http.StatusSeeOther,
 	"/home":  http.StatusSeeOther,
 	// The admin is in a team, so the forms to make or join one redirect.
-	"/team/new":  http.StatusSeeOther,
-	"/team/join": http.StatusSeeOther,
+	"/team/new": http.StatusSeeOther,
 }
 
 // seedPerf writes the rows the walked screens show: an admin, and as

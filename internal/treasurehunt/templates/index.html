@@ -1,31 +1,47 @@
-{{/* The landing page for a visitor who is not signed in. */}}
-{{define "up"}}{{path $ "/menu"}}{{end}}
+{{/* The landing page for a visitor who is not signed in, as Rails'
+     pages/index drew it. */}}
 {{define "head"}}{{template "app-install" .}}{{end}}
-{{define "content"}}{{$L := localizer $}}{{$conference := .Conference}}
-<section class="hero">
-<p class="eyebrow">Live · {{$conference.Dates}} · {{$conference.City}}</p>
-<h1>Hunt for treasure across <span class="accent">{{$conference.City}}</span>.</h1>
+{{define "content"}}{{$conference := .Conference}}
+<div class="scene">
+<div class="glow glow-tr glow-tr-wide glow-tr-strong" aria-hidden="true"></div>
+<div class="glow glow-left glow-left-wide glow-left-strong" aria-hidden="true"></div>
+<div class="hero">
+<div>
+<div class="live-pill"><span class="dot-live"></span><p>Live · {{$conference.Dates}} · {{$conference.City}}</p></div>
+<h1>Hunt for treasure across <span class="city">{{$conference.City}}</span>.</h1>
 <p class="lead">Two hunts crafted for RubyConf Austria attendees. One ends at a €3,000 treasure chest. The other? A sweet reward.</p>
-<p class="actions"><a rst-btn="primary lg" href="{{path $ "/login"}}">Log in to start</a> <a rst-btn="lg" href="{{path $ "/leaderboard"}}">View leaderboard</a></p>
-<img class="hero-chest" src="{{path $ (asset "static/treasure_chest.webp")}}" alt="Treasure chest worth 3,000 EUR" width="640" height="480">
-</section>
-<div rst-stats>
-{{template "stat" dict "L" $L "Label" "Hunts" "Value" (len .Hunts) "Lead" true}}
-{{template "stat" dict "L" $L "Label" "Days" "Value" 3}}
-{{template "stat" dict "L" $L "Label" "Prize" "Value" "€3K"}}
+<div class="hero-actions">
+<a class="btn btn-ruby btn-glow btn-lg" href="{{path $ "/login"}}">Log in to start {{template "arrow"}}</a>
+<a class="btn btn-ghost btn-lg" href="{{path $ "/leaderboard"}}">View leaderboard</a>
 </div>
-<div rst-box-head><h2>Three steps to the treasure.</h2></div>
-<section rst-box>
+<dl class="hero-stats">
+<div><dt>Hunts</dt><dd>{{printf "%02d" (len .Hunts)}}</dd></div>
+<div><dt>Days</dt><dd>03</dd></div>
+<div><dt>Prize</dt><dd>€3K</dd></div>
+</dl>
+</div>
+<div class="chest">
+<img src="{{path $ (asset "static/treasure_chest.webp")}}" alt="Treasure chest worth 3,000 EUR" width="640" height="853">
+<div class="chest-tag"><div><p class="label">The chest</p><p class="worth">Worth €3,000</p></div><span class="ruby-tag">1 of 2</span></div>
+</div>
+</div>
+<div class="band">
+<div class="band-head"><div><p class="kicker">How it works</p><h2>Three steps to the treasure.</h2></div></div>
 <ol class="steps">
-<li><strong>Form a team.</strong> Solo or squad. Share an invite code to join forces with fellow attendees.</li>
-<li><strong>Solve the clues.</strong> Each hunt is a sequence of real {{$conference.City}} locations. Walk there. Check in. Continue.</li>
-<li><strong>Claim your prize.</strong> One hunt ends at a €3,000 chest. The other at a sweet reward. First team to finish either claims it.</li>
+<li class="step"><div class="step-top"><span class="step-n">01</span><span class="step-icon">{{icon "users"}}</span></div><h3>Form a team</h3><p>Solo or squad. Share an invite code to join forces with fellow attendees.</p></li>
+<li class="step"><div class="step-top"><span class="step-n">02</span><span class="step-icon">{{icon "map-pin"}}</span></div><h3>Solve the clues</h3><p>Each hunt is a sequence of real {{$conference.City}} locations. Walk there. Check in. Continue.</p></li>
+<li class="step"><div class="step-top"><span class="step-n">03</span><span class="step-icon">{{icon "star"}}</span></div><h3>Claim your prize</h3><p>One hunt ends at a €3,000 chest. The other at a sweet reward. First team to finish either claims it.</p></li>
 </ol>
-</section>
+</div>
 {{if .Hunts}}
-<div rst-box-head><h2>The hunts</h2><a rst-btn="sm" href="{{path $ "/leaderboard"}}">Full leaderboard</a></div>
-<div rst-list>
-{{range .Hunts}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/hunts/%d" .ID)) "Main" .Name "Sub" (printf "%d clues" .ClueCount) "Lead" "accent" "LeadInitial" (initial .Name)}}{{end}}
+<div class="band">
+<div class="band-head"><div><p class="kicker">The hunts</p><h2>Two hunts. One chest. One sweet reward.</h2></div><a href="{{path $ "/leaderboard"}}">Full leaderboard →</a></div>
+<ul class="hunt-tiles">
+{{range $index, $hunt := .Hunts}}<li><a class="hunt-tile" href="{{path $ (printf "/hunts/%d" $hunt.ID)}}"><div><div class="title-row"><span class="n">#{{printf "%02d" (add $index 1)}}</span><h3>{{$hunt.Name}}</h3></div><p class="clues">{{plural $hunt.ClueCount "clue" "clues"}}</p></div><span class="view">View →</span></a></li>
+{{end}}
+</ul>
 </div>
 {{end}}
+<footer class="foot"><p>{{with $conference.WebsiteURL}}<a href="{{.}}">{{$conference.Name}}</a> · {{end}}{{$conference.City}}</p></footer>
+</div>
 {{end}}

@@ -44,12 +44,13 @@ func TestTheAdminDashboardCountsThePlatform(t *testing.T) {
 		FlaggedAt: &flagged, FlagReason: "Teleporting"})
 	admin := app.signInAdmin(t)
 	wantBody(t, app.get(t, "/admin", admin), "Dashboard", "Users",
-		"1 admins", "0 draft · 1 approved · 0 archived",
-		"Flagged users (1)", "Teleporting", "Unflag")
+		"Admin Users: <strong>1</strong>",
+		"Draft: <strong>0</strong> | Approved: <strong>1</strong>",
+		"Flagged Users (1)", "Teleporting", "Unflag")
 	page := app.follow(t, app.post(t, "/admin/attendees/1/unflag", nil,
 		admin), admin)
 	if !strings.Contains(page, "eve unflagged.") ||
-		strings.Contains(page, "Flagged users") {
+		strings.Contains(page, "Flagged Users") {
 		t.Fatalf("not unflagged:\n%s", page)
 	}
 }
@@ -65,7 +66,8 @@ func TestAnAdminCreatesEditsAndDeletesALocation(t *testing.T) {
 	page := app.follow(t, app.post(t, "/admin/locations", form, admin),
 		admin)
 	for _, text := range []string{"Location was successfully created.",
-		"Stephansdom", "48.2085, 16.3731", "40 meters", "church, gothic"} {
+		"Stephansdom", "48.2085, 16.3731", "40 meters", ">church<",
+		">gothic<"} {
 		if !strings.Contains(page, text) {
 			t.Fatalf("the location lacks %q:\n%s", text, page)
 		}
@@ -111,7 +113,7 @@ func TestAnAdminRunsAHuntAndItsTreasure(t *testing.T) {
 		"treasure_access_code": {"1234"}}, admin), admin)
 	for _, text := range []string{"Hunt was successfully created.",
 		"Vienna Reinvented", "Approved", "90 minutes",
-		"Wangari-Maathai-Platz 3", "Available", "Mark as claimed"} {
+		"Wangari-Maathai-Platz 3", "Available", "Mark as Claimed"} {
 		if !strings.Contains(page, text) {
 			t.Fatalf("the hunt lacks %q:\n%s", text, page)
 		}
@@ -123,7 +125,7 @@ func TestAnAdminRunsAHuntAndItsTreasure(t *testing.T) {
 	}
 	page = app.follow(t, app.post(t, "/admin/hunts/1/treasure_available",
 		nil, admin), admin)
-	if !strings.Contains(page, "Mark as claimed") {
+	if !strings.Contains(page, "Mark as Claimed") {
 		t.Fatalf("not available again:\n%s", page)
 	}
 	wantStatus(t, app.post(t, "/admin/hunts", url.Values{
@@ -211,7 +213,7 @@ func TestAnAdminWritesClues(t *testing.T) {
 		}
 	}
 	wantBody(t, app.get(t, fmt.Sprintf("/admin/clues?hunt_id=%d", hunt.ID),
-		admin), "The Hidden City · Karlskirche", "Show every hunt")
+		admin), "Karlskirche", "Show every hunt")
 }
 
 func TestAnAdminAddsAttendeesOneOrManyAtATime(t *testing.T) {
@@ -264,7 +266,7 @@ func TestAnAdminSeesTheTeams(t *testing.T) {
 	app.create(t, &core.TeamMembership{TeamID: team.ID, UserID: ada.ID})
 	admin := app.signInAdmin(t)
 	wantBody(t, app.get(t, "/admin/teams", admin), "1 total",
-		"Ruby Hunters", "1 member · code ABC123")
+		"Ruby Hunters", "<td>1</td>", "ABC123")
 	wantBody(t, app.get(t, fmt.Sprintf("/admin/teams/%d", team.ID), admin),
 		"Members (1)", "ada@example.com", "No hunts started yet.")
 }

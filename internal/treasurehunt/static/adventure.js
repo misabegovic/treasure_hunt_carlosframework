@@ -32,12 +32,13 @@
     return form.parentNode.querySelector("[data-locate-status]");
   }
 
-  function say(form, title, body, items) {
+  // kind is the Rails status box: error, closer (a warning) or cold.
+  function say(form, title, body, items, kind) {
     var status = statusFor(form);
     if (!status) return;
     status.replaceChildren();
     var box = document.createElement("div");
-    box.className = "check check-cold";
+    box.className = "status status-" + (kind || "cold");
     var heading = document.createElement("p");
     heading.textContent = title;
     box.appendChild(heading);
@@ -71,7 +72,8 @@
       function (position) { fill(form, position); },
       function (error) {
         if (error.code === error.TIMEOUT && precise) {
-          say(form, "High accuracy GPS timed out. Trying with standard accuracy...");
+          say(form, "High accuracy GPS timed out. Trying with standard accuracy...",
+            "", [], "closer");
           locate(form, false);
           return;
         }
@@ -79,7 +81,7 @@
         var tip = tips[error.code] || ["Unknown Location Error",
           "An unexpected error occurred while trying to get your location.",
           ["Refresh the page", "Check your browser and device location settings"]];
-        say(form, tip[0], tip[1], tip[2]);
+        say(form, tip[0], tip[1], tip[2], "error");
       },
       { enableHighAccuracy: precise, timeout: precise ? 15000 : 30000,
         maximumAge: precise ? 0 : 60000 });
@@ -91,7 +93,8 @@
     if (form.dataset.located) return;
     event.preventDefault();
     if (!("geolocation" in navigator)) {
-      say(form, "Geolocation is not supported by your browser.");
+      say(form, "Geolocation is not supported by your browser.", "", [],
+        "error");
       return;
     }
     if (form.dataset.locating) return;

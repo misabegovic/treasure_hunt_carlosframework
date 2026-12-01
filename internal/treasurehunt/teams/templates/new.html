@@ -1,14 +1,28 @@
-{{/* Making a crew. Joining one has its own page, one job per screen. */}}
-{{define "up"}}{{path $ "/menu#nav-team"}}{{end}}
+{{/* Teaming up, as Rails drew it: create a team, or join one with a
+     code, on one page. */}}
 {{define "title"}}Team up{{end}}
-{{define "content"}}{{$L := localizer $}}
-<p class="eyebrow">Crew</p>
-{{template "page-header" dict "L" $L "Title" "Team up." "Sub" "Form a squad to share progress and split the search. Solo works too."}}
-<div rst-box-head><h2>Create a team.</h2><a rst-btn="sm" href="{{path $ "/team/join"}}">Join with a code</a></div>
-<section rst-box>
+{{define "content"}}{{$L := localizer $}}{{$errors := or (opt $ "Errors") (dict)}}
+<div class="scene">
+<div class="glow glow-tr glow-tr-wide" aria-hidden="true"></div>
+<div class="glow glow-left" aria-hidden="true"></div>
+<div class="wrap wrap-lg">
+<header class="dash-head"><div><p class="eyebrow">Crew</p><h1 class="display display-5">Team up.</h1><p class="lede lede-grow">Form a squad to share progress and split the search. Solo works too.</p></div></header>
+<section class="card">
+<h2 class="display display-2">Create a team.</h2>
 <form rst-form method="post" action="{{path $ "/team"}}">
-{{template "field-text" dict "L" $L "Name" "name" "Label" "Team name" "Value" (opt $ "Name") "Error" (index (or (opt $ "Errors") (dict)) "name") "Hint" "e.g. Ruby Hunters, up to 50 characters" "Required" true "Autofocus" true}}
-{{template "form-foot" dict "L" $L "Submit" "Create team" "CancelHref" (path $ "/dashboard") "CancelLabel" "Play solo"}}
+{{template "field" dict "L" $L "ID" "name" "Name" "name" "Label" "Team name" "Value" (opt $ "Name") "Error" (index $errors "name") "Required" true "Autofocus" true "Placeholder" "e.g. Ruby Hunters" "Maxlength" 50}}
+{{template "form-foot" dict "L" $L "Submit" "Create team →"}}
 </form>
 </section>
+<div class="or" aria-hidden="true">or</div>
+<section class="card soft-submit code-input">
+<h2 class="display display-2">Join with code.</h2>
+<form rst-form method="post" action="{{path $ "/team/join"}}">
+{{template "field" dict "L" $L "ID" "invite_code" "Name" "invite_code" "Label" "Invite code" "Required" true "Autocomplete" "off" "Placeholder" "ABC123" "Maxlength" 6}}
+{{template "form-foot" dict "L" $L "Submit" "Join team →"}}
+</form>
+</section>
+<p class="fineprint">Teams are optional — you can also <a class="link-ruby" href="{{path $ "/dashboard"}}">play solo</a>.</p>
+</div>
+</div>
 {{end}}

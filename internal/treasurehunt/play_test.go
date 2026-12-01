@@ -126,7 +126,7 @@ func TestCheckingInThenClaimingSolvesTheClue(t *testing.T) {
 		"longitude": {fmt.Sprint(stop.Long)}, "accuracy": {"12"}}, session),
 		session)
 	for _, text := range []string{"You&#39;re very close! Time to claim!",
-		"check-hot", "Claim the clue"} {
+		"status-hot", "Claim the clue"} {
 		if !strings.Contains(page, text) {
 			t.Fatalf("the check's page lacks %q:\n%s", text, page)
 		}
@@ -222,7 +222,7 @@ func TestOnlyAnAdminForceClaims(t *testing.T) {
 	app.admin(t, "root@example.com")
 	admin := app.signIn(t, "root@example.com")
 	wantBody(t, app.get(t, adventurePath(adventure, ""), admin),
-		"Admin override", "Force claim")
+		"Admin override", "Force Claim")
 	wantBody(t, app.get(t, force, admin), "This bypasses location")
 	page := app.follow(t, app.post(t, force, nil, admin), admin)
 	if !strings.Contains(page, "Clue solved!") {

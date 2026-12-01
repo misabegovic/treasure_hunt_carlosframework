@@ -22,8 +22,7 @@ var Templates embed.FS
 const Prefix = "teams/"
 
 // Pages are this package's pages, each templates/<name>.html.
-var Pages = []string{"teams/show", "teams/new", "teams/join",
-	"teams/leave"}
+var Pages = []string{"teams/show", "teams/new", "teams/leave"}
 
 // Deps is what the team screens need. Notify tells live pages the
 // standings changed.
@@ -50,7 +49,6 @@ func Mount(
 		player.Get(core.TeamPage, deps.show)
 		player.Post(core.TeamPage, deps.create)
 		player.Get(core.NewTeamPage, deps.newTeam)
-		player.Get(joinPage, deps.joinForm)
 		player.Post(joinPage, deps.join)
 		player.Get(leavePage, deps.leaveConfirm)
 		player.Post(leavePage, deps.leave)

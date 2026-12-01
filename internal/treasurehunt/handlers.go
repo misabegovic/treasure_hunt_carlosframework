@@ -21,7 +21,3 @@ func (app *App) home(visit *action.Visit) {
 	}
 	visit.Render("index", http.StatusOK, map[string]any{"Hunts": hunts})
 }
-
-func (app *App) menu(visit *action.Visit) {
-	visit.Render("menu", http.StatusOK, nil)
-}

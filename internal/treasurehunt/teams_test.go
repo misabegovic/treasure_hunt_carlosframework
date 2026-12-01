@@ -16,7 +16,7 @@ func TestAPlayerCreatesAndLeavesATeam(t *testing.T) {
 	session := app.signIn(t, "ada@example.com")
 	wantRedirect(t, app.get(t, "/team", session), "/team/new")
 	wantBody(t, app.get(t, "/team/new", session), "Team up.",
-		"Create a team.", "Join with a code")
+		"Create a team.", "Join with code.")
 	page := app.follow(t, app.post(t, "/team",
 		url.Values{"name": {"Ruby Hunters"}}, session), session)
 	for _, text := range []string{"Team created!", "Ruby Hunters",
@@ -55,7 +55,7 @@ func TestAPlayerJoinsWithTheInviteCode(t *testing.T) {
 	session := app.signIn(t, "bob@example.com")
 	wrong := app.post(t, "/team/join", url.Values{"invite_code": {"NOPE"}},
 		session)
-	wantRedirect(t, wrong, "/team/join")
+	wantRedirect(t, wrong, "/team/new")
 	if page := app.follow(t, wrong, session); !strings.Contains(page,
 		"Invalid invite code.") {
 		t.Fatalf("no alert:\n%s", page)
@@ -105,8 +105,8 @@ func TestTheLeaderboardPagesEachHuntAndPinsTheViewer(t *testing.T) {
 		Status: core.InProgress})
 	recorder := app.get(t, "/leaderboard", session)
 	wantStatus(t, recorder, http.StatusOK)
-	wantBody(t, recorder, "Leaderboard", "Route I · The Hidden City",
-		"7 explorers", "1st place", "board-you", "zed", "1/3")
+	wantBody(t, recorder, "Leaderboard", "Route I", "The Hidden City",
+		"7 explorers", "1st place", "row you pinned", "zed", "1/3")
 	second := app.get(t, "/leaderboard?page_1=2", session).Body.String()
 	if !strings.Contains(second, "6th place") ||
 		strings.Contains(second, ">a<") {

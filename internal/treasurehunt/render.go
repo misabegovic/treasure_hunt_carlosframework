@@ -32,7 +32,7 @@ var pages, pagesErr = newPages()
 
 // rootPages are the pages this package draws; each feature package
 // brings its own.
-var rootPages = []string{"index", "menu", "errors", "tokens", "login"}
+var rootPages = []string{"index", "errors", "tokens", "login"}
 
 func newPages() (*ui.Pages, error) {
 	config, err := locales.CheckConfig(
@@ -69,6 +69,7 @@ var pageFuncs = template.FuncMap{"initial": initial, "add": add,
 	"plural": plural, "deref": deref, "accuracy": accuracy,
 	"numeral": core.Numeral, "medal": medal, "ordinal": ordinal,
 	"percent": percent, "difficulties": core.DifficultyChoices,
+	"hasPrefix":    strings.HasPrefix,
 	"huntStatuses": core.HuntStatusChoices, "huntTypes": core.HuntTypeChoices}
 
 // contextFor is each request's Ctx. Its Render draws through the request
@@ -143,6 +144,7 @@ func withRequest(request *http.Request, data map[string]any) map[string]any {
 	values["Locales"], values["Return"] = localized.Locales, localized.Return
 	values["Scheme"], values["Base"] = localized.Scheme, localized.Base
 	values["Conference"] = core.DefaultConference()
+	values["Path"] = request.URL.Path
 	if viewer, signedIn := core.ViewerFrom(request.Context()); signedIn {
 		values["Viewer"], values["SignedIn"] = viewer, true
 		values["Admin"] = viewer.User.Admin

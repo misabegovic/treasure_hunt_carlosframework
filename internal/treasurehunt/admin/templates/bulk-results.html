@@ -1,21 +1,17 @@
 {{/* A bulk import's outcome, the one time its passwords are shown. */}}
-{{define "up"}}{{path $ "/admin/attendees"}}{{end}}
-{{define "upLabel"}}Attendees{{end}}
-{{define "title"}}Import results{{end}}
-{{define "content"}}{{$L := localizer $}}
-{{template "page-header" dict "L" $L "Title" "Import results"}}
+{{define "title"}}Admin - Import Results{{end}}
+{{define "content"}}
+<div class="a-head"><h2 class="a-title a-title-bold">Import Results</h2></div>
 {{if .Created}}
-<div rst-box-head><h2>Created ({{len .Created}})</h2></div>
-{{template "callout" dict "L" $L "Title" "Copy the passwords now" "Body" "They cannot be retrieved later." "Tone" "warning"}}
-<div class="table-scroll"><table class="results"><thead><tr><th scope="col">Email</th><th scope="col">Password</th></tr></thead><tbody>
-{{range .Created}}<tr><td><bdi>{{.Email}}</bdi></td><td class="rst-mono">{{.Password}}</td></tr>{{end}}
+<div class="a-card a-ok"><h3 class="a-h3">Created ({{len .Created}})</h3>
+<div class="a-table-wrap"><table class="a-table a-results"><thead><tr><th>Email</th><th>Password</th></tr></thead><tbody>
+{{range .Created}}<tr><td><bdi>{{.Email}}</bdi></td><td class="pw">{{.Password}}</td></tr>{{end}}
 </tbody></table></div>
+<p class="a-stat-sm a-warn">Copy the passwords now — they cannot be retrieved later.</p></div>
 {{end}}
 {{if .Refused}}
-<div rst-box-head><h2>Errors ({{len .Refused}})</h2></div>
-<div rst-list>
-{{range .Refused}}<div rst-row><span rst-row-main><span><bdi>{{.Email}}</bdi></span><small rst-row-sub>{{.Problem}}</small></span></div>{{end}}
-</div>
+<div class="a-card a-flagged"><h3 class="a-h3">Errors ({{len .Refused}})</h3>
+<ul class="a-list">{{range .Refused}}<li><span><bdi>{{.Email}}</bdi></span><span>— {{.Problem}}</span></li>{{end}}</ul></div>
 {{end}}
-<p class="actions"><a rst-btn href="{{path $ "/admin/attendees"}}">View all attendees</a> <a rst-btn href="{{path $ "/admin/attendees/bulk_new"}}">Import more</a></p>
+<div class="a-actions a-gap"><a class="a-btn a-btn-ruby" href="{{path $ "/admin/attendees"}}">View All Attendees</a><a class="a-btn a-btn-gray" href="{{path $ "/admin/attendees/bulk_new"}}">Import More</a></div>
 {{end}}

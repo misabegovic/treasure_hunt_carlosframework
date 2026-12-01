@@ -1,24 +1,22 @@
 {{/* New and edit clue, one form: ID is 0 for a new clue. */}}
-{{define "up"}}{{path $ "/admin/clues"}}{{end}}
-{{define "upLabel"}}Clues{{end}}
-{{define "title"}}{{if .ID}}Edit clue{{else}}New clue{{end}}{{end}}
+{{define "title"}}Admin - {{if .ID}}Edit Clue{{else}}New Clue{{end}}{{end}}
 {{define "content"}}{{$L := localizer $}}{{$form := .Form}}{{$errors := or .Errors (dict)}}
-{{template "page-header" dict "L" $L "Title" (or (and .ID "Edit clue") "New clue")}}
-{{template "admin-errors" dict "Page" $ "Errors" .Errors}}
-<section rst-box>
+<div class="a-card a-head"><h2>{{if .ID}}Edit Clue{{else}}New Clue{{end}}</h2><div class="a-actions"><a class="a-btn a-btn-gray" href="{{path $ "/admin/clues"}}">Back to Clues</a></div></div>
+<div class="a-card a-wide a-3xl">
+{{template "admin-errors" dict "Errors" .Errors}}
 <form rst-form method="post" action="{{if .ID}}{{path $ (printf "/admin/clues/%d" .ID)}}{{else}}{{path $ "/admin/clues"}}{{end}}">
 <div rst-field-row>
 {{template "field-select" dict "L" $L "ID" "hunt_id" "Name" "hunt_id" "Label" "Hunt" "Options" (huntChoices .Hunts (index $form "hunt_id")) "Error" (index $errors "hunt_id") "Required" true}}
 {{template "field-select" dict "L" $L "ID" "location_id" "Name" "location_id" "Label" "Location" "Options" (locationChoices .Locations (index $form "location_id")) "Error" (index $errors "location_id") "Required" true}}
 </div>
 {{template "field-select" dict "L" $L "ID" "difficulty" "Name" "difficulty" "Label" "Difficulty" "Options" (difficulties (index $form "difficulty")) "Error" (index $errors "difficulty") "Required" true}}
-{{template "field-text" dict "L" $L "Name" "title" "Label" "Riddle title" "Value" (index $form "title") "Hint" "the clue's heading for players; must not reveal the location"}}
-{{template "field-textarea" dict "L" $L "Name" "riddle" "Label" "Riddle" "Value" (index $form "riddle") "Rows" 4 "Hint" "what players read"}}
-{{template "field-textarea" dict "L" $L "Name" "description" "Label" "Description" "Value" (index $form "description") "Rows" 3 "Hint" "shown instead of a missing riddle, and under the clue once solved"}}
-{{template "field-textarea" dict "L" $L "Name" "reasoning" "Label" "Reasoning" "Value" (index $form "reasoning") "Rows" 3 "Hint" "admin-only notes"}}
-{{template "field-textarea" dict "L" $L "Name" "hints" "Label" "Hints" "Value" (index $form "hints") "Rows" 4 "Hint" "one hint a line"}}
-{{template "field-textarea" dict "L" $L "Name" "fun_fact" "Label" "Fun fact" "Value" (index $form "fun_fact") "Rows" 3 "Hint" "shown to players after they claim the clue"}}
-{{template "form-foot" dict "L" $L "Submit" (or (and .ID "Update clue") "Create clue") "CancelHref" (or (and .ID (path $ (printf "/admin/clues/%d" .ID))) (path $ "/admin/clues")) "CancelLabel" "Cancel"}}
+{{template "field-text" dict "L" $L "Name" "title" "Label" "Riddle Title (shown to player as the clue heading — must NOT reveal the location)" "Value" (index $form "title")}}
+{{template "field-textarea" dict "L" $L "Name" "riddle" "Label" "Riddle (what players read)" "Value" (index $form "riddle") "Rows" 4}}
+{{template "field-textarea" dict "L" $L "Name" "description" "Label" "Description (shown without a riddle, and once solved)" "Value" (index $form "description") "Rows" 3}}
+{{template "field-textarea" dict "L" $L "Name" "reasoning" "Label" "Reasoning (admin-only notes)" "Value" (index $form "reasoning") "Rows" 3}}
+{{template "field-textarea" dict "L" $L "Name" "hints" "Label" "Hints (one per line)" "Value" (index $form "hints") "Rows" 4 "Hint" "Enter one hint per line"}}
+{{template "field-textarea" dict "L" $L "Name" "fun_fact" "Label" "Fun Fact" "Value" (index $form "fun_fact") "Rows" 3 "Hint" "Enter a fun fact about this location. This will be shown to users after they claim the clue."}}
+{{template "form-foot" dict "L" $L "Submit" (or (and .ID "Update Clue") "Create Clue") "CancelHref" (or (and .ID (path $ (printf "/admin/clues/%d" .ID))) (path $ "/admin/clues")) "CancelLabel" "Cancel"}}
 </form>
-</section>
+</div>
 {{end}}

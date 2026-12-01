@@ -1,27 +1,23 @@
-{{/* One location's facts. */}}
-{{define "up"}}{{path $ "/admin/locations"}}{{end}}
-{{define "upLabel"}}Locations{{end}}
-{{define "title"}}{{.Location.Name}}{{end}}
-{{define "content"}}{{$L := localizer $}}{{$location := .Location}}
-{{template "back-nav" dict "L" $L "Href" (path $ "/admin/locations") "Label" "Back to locations"}}
-{{template "page-header" dict "L" $L "Title" $location.Name "ActionHref" (path $ (printf "/admin/locations/%d/edit" $location.ID)) "ActionLabel" "Edit"}}
-<div rst-box-head><h2>Basic information</h2></div>
-<section rst-box>
-{{template "detail-list" dict "L" $L "Items" (list
-  (dict "Label" "City" "Value" $location.City)
-  (dict "Label" "Country" "Value" $location.Country)
-  (dict "Label" "Coordinates" "Value" (printf "%v, %v" $location.Lat $location.Long) "Mono" true)
-  (dict "Label" "Description" "Value" (or $location.Description "No description")))}}
-<p><a href="{{mapsURL $location.Lat $location.Long}}" rel="noopener" target="_blank">View on Google Maps</a></p>
-</section>
-<div rst-box-head><h2>Treasure hunt details</h2></div>
-<section rst-box>
-{{template "detail-list" dict "L" $L "Items" (list
-  (dict "Label" "Difficulty" "Value" $location.Difficulty.Label)
-  (dict "Label" "Unlock radius" "Value" (radiusLong $location.UnlockRadius))
-  (dict "Label" "Tags" "Value" (tagList $location.Tags)))}}
-</section>
-{{with $location.Reasoning}}<div rst-box-head><h2>Reasoning</h2></div><section rst-box><p>{{.}}</p></section>{{end}}
-<p class="foot-line">Created {{date $L $location.CreatedAt "stamp"}} · last updated {{date $L $location.UpdatedAt "stamp"}}</p>
-<p><a rst-btn="danger" href="{{path $ (printf "/admin/locations/%d/delete" $location.ID)}}">Delete…</a></p>
+{{/* One location's facts, as Rails' show page. */}}
+{{define "title"}}Admin - {{.Location.Name}}{{end}}
+{{define "content"}}{{$location := .Location}}
+<div class="a-card a-head"><h2>{{$location.Name}}</h2><div class="a-actions"><a class="a-btn a-btn-ruby" href="{{path $ (printf "/admin/locations/%d/edit" $location.ID)}}">Edit</a><a class="a-btn a-btn-red" href="{{path $ (printf "/admin/locations/%d/delete" $location.ID)}}">Delete</a><a class="a-btn a-btn-gray" href="{{path $ "/admin/locations"}}">Back to Locations</a></div></div>
+<div class="a-card a-wide a-4xl">
+<div class="a-cols">
+<div><h3 class="a-h3">Basic Information</h3><dl class="a-facts">
+<div><dt>Name</dt><dd>{{$location.Name}}</dd></div>
+<div><dt>City</dt><dd>{{$location.City}}</dd></div>
+<div><dt>Country</dt><dd>{{$location.Country}}</dd></div>
+<div><dt>Coordinates</dt><dd>{{$location.Lat}}, {{$location.Long}}<br><small><a class="a-link" href="{{mapsURL $location.Lat $location.Long}}" rel="noopener" target="_blank">View on Google Maps</a></small></dd></div>
+<div><dt>Description</dt><dd>{{with $location.Description}}{{.}}{{else}}<span class="a-muted">No description</span>{{end}}</dd></div>
+</dl></div>
+<div><h3 class="a-h3">Treasure Hunt Details</h3><dl class="a-facts">
+<div><dt>Difficulty</dt><dd><span class="a-pill a-pill-lg">{{$location.Difficulty.Label}}</span></dd></div>
+<div><dt>Unlock Radius</dt><dd>{{radiusLong $location.UnlockRadius}}</dd></div>
+<div><dt>Tags</dt><dd>{{if $location.Tags}}<span class="a-tags">{{range $location.Tags}}<span class="a-tag">{{.}}</span>{{end}}</span>{{else}}<span class="a-muted">No tags</span>{{end}}</dd></div>
+</dl></div>
+</div>
+{{with $location.Reasoning}}<div class="a-section"><h3 class="a-h3">Reasoning</h3><p>{{.}}</p></div>{{end}}
+<div class="a-meta"><p>Created: {{$location.CreatedAt.Format "January 02, 2006 at 03:04 PM"}}</p><p>Last updated: {{$location.UpdatedAt.Format "January 02, 2006 at 03:04 PM"}}</p></div>
+</div>
 {{end}}

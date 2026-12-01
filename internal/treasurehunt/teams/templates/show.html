@@ -1,29 +1,38 @@
-{{/* The player's crew: its invite code, its members and its progress. */}}
-{{define "up"}}{{path $ "/menu#nav-team"}}{{end}}
+{{/* The player's crew, as Rails drew it: its invite code, its members
+     and its progress on each hunt. */}}
 {{define "title"}}{{.Team.Team.Name}}{{end}}
-{{define "content"}}{{$L := localizer $}}{{$team := .Team}}
-<p class="eyebrow">Crew</p>
-{{template "page-header" dict "L" $L "Title" $team.Team.Name "Sub" (printf "%s aboard" (plural (len $team.Members) "explorer" "explorers"))}}
-<div rst-box-head><h2>Invite code</h2></div>
-<section rst-box>
-<div rst-snippet><code class="code">{{$team.Team.InviteCode}}</code><button type="button" rst-btn="sm" rst-snippet-copy hidden>Copy</button><span rst-snippet-status role="status"></span></div>
-<p>Share this code so other Rubyists can join your crew.</p>
-<form method="post" action="{{path $ "/team/regenerate_code"}}"><button rst-btn type="submit">Regenerate</button></form>
-</section>
-<div rst-box-head><h2>Members</h2></div>
-<div rst-list>
-{{range $team.Members}}<div rst-row><span rst-row-lead data-lead="accent" aria-hidden="true">{{initial .DisplayName}}</span><span rst-row-main><span><bdi>{{.DisplayName}}</bdi>{{if eq .ID $.Viewer.User.ID}} {{template "badge" dict "L" $L "Label" "You"}}{{end}}</span></span></div>
-{{end}}
+{{define "content"}}{{$team := .Team}}
+<div class="scene">
+<div class="glow glow-tr glow-tr-wide" aria-hidden="true"></div>
+<div class="glow glow-left" aria-hidden="true"></div>
+<div class="wrap wrap-2xl">
+<header class="dash-head"><div><p class="eyebrow">Crew</p><h1 class="display display-5"><bdi>{{$team.Team.Name}}</bdi></h1><p class="lede">{{plural (len $team.Members) "explorer" "explorers"}} aboard</p></div></header>
+<section class="card">
+<p class="eyebrow eyebrow-quiet">Invite code</p>
+<div class="invite" rst-snippet>
+<code>{{$team.Team.InviteCode}}</code>
+<span class="tools"><button class="btn btn-ghost btn-small" type="button" rst-snippet-copy hidden>Copy</button><span rst-snippet-status role="status"></span>
+<form method="post" action="{{path $ "/team/regenerate_code"}}"><button class="btn btn-ghost btn-small" type="submit">Regenerate</button></form></span>
 </div>
+<p class="note">Share this code so other Rubyists can join your crew.</p>
+</section>
+<section class="card">
+<p class="eyebrow eyebrow-quiet">Members</p>
+<ul class="members">
+{{range $team.Members}}<li><span class="who"><span class="initial initial-lg">{{initial .DisplayName}}</span><span class="name"><bdi>{{.DisplayName}}</bdi></span></span>{{if eq .ID $.Viewer.User.ID}}<span class="badge badge-you">You</span>{{end}}</li>
+{{end}}
+</ul>
+</section>
 {{if $team.Progress}}
-<div rst-box-head><h2>Hunt progress</h2></div>
-<div rst-list>
-{{range $team.Progress}}<div rst-row><span rst-row-main><span><bdi>{{.Hunt.Name}}</bdi>{{if .Completed}} {{template "badge" dict "L" $L "Label" "Finished" "Tone" "positive"}}{{end}}</span><span class="board-meter">{{template "meter" dict "L" $L "Percent" (percent .Solved .Total) "Text" (printf "%d/%d" .Solved .Total)}}</span></span></div>
+<section class="card">
+<p class="eyebrow eyebrow-quiet">Hunt progress</p>
+<div class="progress-list">
+{{range $team.Progress}}<div><div class="progress-top"><span class="hunt"><bdi>{{.Hunt.Name}}</bdi></span><span class="tally">{{.Solved}}/{{.Total}}{{if .Completed}} <span class="badge badge-done">Finished</span>{{end}}</span></div>{{template "th-meter" dict "Done" .Solved "Total" .Total "Name" .Hunt.Name "Full" true}}</div>
 {{end}}
 </div>
-{{end}}
-<section class="team-leave">
-{{if $team.Finished}}<p>You can't leave a team that has claimed treasure.</p>
-{{else}}<a rst-btn="ghost" href="{{path $ "/team/leave"}}">Leave team…</a>{{end}}
 </section>
+{{end}}
+<div class="leave">{{if $team.Finished}}<p>You can't leave a team that has claimed treasure.</p>{{else}}<a href="{{path $ "/team/leave"}}">Leave team</a>{{end}}</div>
+</div>
+</div>
 {{end}}

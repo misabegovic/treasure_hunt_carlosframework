@@ -1,6 +1,6 @@
 # TreasureHunt on CARLOS
 
-A location-based treasure hunt for conferences: players walk to real places, check in with their phone's location, solve riddles, team up and race for the treasure at the end. It is a port of the Rails app [Ruby-Austria/treasure_hunt](https://github.com/Ruby-Austria/treasure_hunt) to [Rastrillo](https://rastrillo.org), the Go framework of the [CARLOS platform](https://carlosframework.com/platform/), with SQLite and the Fiesta design system. `docs/decisions.md` records what changed against Rails and why.
+A location-based treasure hunt for conferences: players walk to real places, check in with their phone's location, solve riddles, team up and race for the treasure at the end. It is a port of the Rails app [Ruby-Austria/treasure_hunt](https://github.com/Ruby-Austria/treasure_hunt) to [Rastrillo](https://rastrillo.org), the Go framework of the [CARLOS platform](https://carlosframework.com/platform/), with SQLite, drawn in the Rails app's own look (D-011). `docs/decisions.md` records what changed against Rails and why.
 
 ## Run it
 

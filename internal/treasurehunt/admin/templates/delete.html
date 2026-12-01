@@ -1,13 +1,11 @@
-{{/* Every admin deletion confirms on this page first: Kind, Name, the
-     consequence, and the form posting to Action. */}}
-{{define "up"}}{{path $ .Back}}{{end}}
-{{define "upLabel"}}Back{{end}}
-{{define "title"}}Delete {{.Kind}}?{{end}}
+{{/* Every admin deletion confirms on this page first. Rails asked "Are
+     you sure?" in the browser's dialog. */}}
+{{define "title"}}Admin - Delete {{.Kind}}{{end}}
 {{define "content"}}{{$L := localizer $}}
-{{template "back-nav" dict "L" $L "Href" (path $ .Back) "Label" "Back"}}
-{{template "page-header" dict "L" $L "Title" (printf "Delete this %s?" .Kind) "Sub" .Name}}
-<section rst-box>
-<p>{{.Consequence}} This cannot be undone.</p>
-{{template "confirm-form" dict "L" $L "Action" (path $ .Action) "Label" (printf "Delete %s" .Kind) "Danger" true "CancelHref" (path $ .Back)}}
-</section>
+<div class="a-card a-head"><h2>Delete this {{.Kind}}?</h2><div class="a-actions"><a class="a-btn a-btn-gray" href="{{path $ .Back}}">Back</a></div></div>
+<div class="a-card a-3xl">
+<p class="a-stat"><strong class="a-name">{{.Name}}</strong></p>
+<p class="a-stat-sm">{{.Consequence}} This cannot be undone.</p>
+{{template "confirm-form" dict "L" $L "Action" (path $ .Action) "Label" (printf "Delete %s" .Kind) "Danger" true "CancelHref" (path $ .Back) "CancelLabel" "Cancel"}}
+</div>
 {{end}}

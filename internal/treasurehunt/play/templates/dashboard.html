@@ -1,30 +1,46 @@
-{{/* The player's home: each route with how far they are on it, and the
-     fellow explorers across all of them. */}}
-{{define "up"}}{{path $ "/menu#nav-dashboard"}}{{end}}
+{{/* The player's home, as Rails' dashboard drew it: two routes side by
+     side, each with its progress, and the fellow explorers. */}}
 {{define "title"}}Dashboard{{end}}
 {{define "head"}}{{template "app-install" .}}{{end}}
-{{define "content"}}{{$L := localizer $}}
+{{define "content"}}{{$viewer := .Viewer}}
+<div class="scene">
+<div class="mapgrid mapgrid-strong" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="glow glow-tr" aria-hidden="true"></div>
+<div class="wrap wrap-5xl wrap-dash">
+<div class="dash-head">
+<div>
 {{with .Conference}}<p class="eyebrow">{{.City}} · Two routes · Two rewards</p>{{end}}
-{{template "page-header" dict "L" $L "Title" (printf "Greetings, %s." .Greeting) "Sub" "Each route ends at its own X. One holds €3,000 in the chest. The other holds something sweet. You won't know which is which until you reach the end."}}
-{{with .Viewer}}{{if not .Team}}{{template "callout" dict "L" $L "Title" "Playing solo" "Body" "Team up to share progress and split the search."}}
-<p><a rst-btn href="{{path $ "/team/new"}}">Join crew</a></p>{{end}}{{end}}
-{{if not .Routes}}{{template "empty-state" dict "L" $L "Title" "No routes yet" "Body" "The hunts open soon. Check the leaderboard in the meantime." "ActionHref" (path $ "/leaderboard") "ActionLabel" "View leaderboard"}}{{end}}
-{{range .Routes}}
-<div rst-box-head><h2>Route {{.Numeral}} · {{if eq .State "active"}}Currently exploring{{else if eq .State "done"}}Cleared{{else}}Awaiting{{end}}</h2>{{if eq .State "active"}}{{template "badge" dict "L" $L "Label" (printf "%d%%" .Progress.Percent) "Tone" "positive"}}{{end}}</div>
-<section rst-box class="route-card route-{{.State}}">
-<h3 class="route-name">{{.Hunt.Name}}</h3>
-{{with .Hunt.Description}}<p>{{.}}</p>{{end}}
-{{template "play-route" dict "L" $L "Progress" .Progress "Started" .Adventure "Done" (eq .State "done") "Name" .Hunt.Name}}
-{{if eq .State "active"}}<a rst-btn="primary" href="{{path $ (printf "/adventures/%d" .Adventure.ID)}}">Resume</a>
-{{else if eq .State "done"}}<a rst-btn href="{{path $ (printf "/hunts/%d" .Hunt.ID)}}">Revisit</a>
-{{else}}<a rst-btn="primary" href="{{path $ (printf "/hunts/%d" .Hunt.ID)}}">Set out</a>{{end}}
-</section>
-{{end}}
-{{if .Explorers}}{{$viewer := .Viewer}}
-<div rst-box-head><h2>Fellow explorers</h2><a rst-btn="sm" href="{{path $ "/leaderboard"}}">Full leaderboard</a></div>
-<div rst-list>
-{{range $index, $entry := .Explorers}}<div rst-row><span rst-row-lead data-lead="accent" aria-hidden="true">{{add $index 1}}</span><span rst-row-main><span><bdi>{{$entry.Name}}</bdi>{{if or (and $entry.Team $viewer.Team (eq $entry.Name $viewer.Team.Name)) (and (not $entry.Team) (eq $entry.Name $viewer.User.DisplayName))}} (you){{end}}</span><small rst-row-sub>{{$entry.Solved}} clues solved{{if $entry.Completed}} · {{$entry.Completed}} finished{{end}}</small></span></div>
+<h1 class="display display-4">Greetings, {{.Greeting}}.</h1>
+<p class="lede">Each route ends at its own X. One holds €3,000 in the chest. The other holds something sweet. You won't know which is which until you reach the end.</p>
+</div>
+{{if not $viewer.Team}}<a class="join" href="{{path $ "/team/new"}}">Join crew →</a>{{end}}
+</div>
+{{if not .Routes}}<div class="card board-empty"><p class="big">No routes yet.</p><p>The hunts open soon. <a class="link-ruby" href="{{path $ "/leaderboard"}}">Check the leaderboard</a> in the meantime.</p></div>{{end}}
+<div class="routes">
+{{range .Routes}}{{$active := eq .State "active"}}{{$done := eq .State "done"}}
+<article class="route-card{{if $active}} active{{end}}{{if $done}} done{{end}}">
+<div class="route-meta"><p class="eyebrow">Route {{.Numeral}} · {{if $active}}Currently exploring{{else if $done}}Cleared{{else}}Awaiting{{end}}</p>{{if $active}}<span class="pct">{{.Progress.Percent}}%</span>{{end}}</div>
+<h2 class="display">{{.Hunt.Name}}</h2>
+{{if .Hunt.Description}}<p class="about">{{.Hunt.Description}}</p>{{else}}<div class="about"></div>{{end}}
+{{template "play-route" dict "Progress" .Progress "Name" .Hunt.Name "Live" $active "Done" $done "Glow" $active}}
+{{template "play-legend" dict "Progress" .Progress "Started" .Adventure "Done" $done}}
+{{if $active}}<a class="btn btn-ruby" href="{{path $ (printf "/adventures/%d" .Adventure.ID)}}">Resume {{template "arrow"}}</a>
+{{else if $done}}<a class="revisit" href="{{path $ (printf "/hunts/%d" .Hunt.ID)}}">Revisit {{template "arrow"}}</a>
+{{else}}<a class="btn btn-ghost" href="{{path $ (printf "/hunts/%d" .Hunt.ID)}}">Set out {{template "arrow"}}</a>{{end}}
+</article>
 {{end}}
 </div>
+{{if .Explorers}}
+<aside class="explorers">
+<div class="explorers-head"><p class="eyebrow">Fellow explorers</p><a href="{{path $ "/leaderboard"}}">Full →</a></div>
+<ul class="explorer-list">
+{{range $index, $entry := .Explorers}}{{$you := or (and $entry.Team $viewer.Team (eq $entry.Name $viewer.Team.Name)) (and (not $entry.Team) (eq $entry.Name $viewer.User.DisplayName))}}
+<li><span class="rank{{if lt $index 3}} top{{end}}">{{printf "%02d" (add $index 1)}}</span><span class="who{{if $you}} you{{end}}"><bdi>{{$entry.Name}}</bdi>{{if $you}} (you){{end}}</span><span class="score">{{$entry.Solved}}</span></li>
 {{end}}
+</ul>
+</aside>
+{{end}}
+</div>
+</div>
 {{end}}

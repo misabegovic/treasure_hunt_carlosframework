@@ -1,12 +1,9 @@
-{{/* Every team, newest first. */}}
-{{define "up"}}{{path $ "/admin"}}{{end}}
-{{define "upLabel"}}Admin{{end}}
-{{define "title"}}Teams{{end}}
-{{define "content"}}{{$L := localizer $}}
-{{template "page-header" dict "L" $L "Title" "Teams" "Sub" (printf "%d total" (len .Teams))}}
-{{template "admin-tabs" dict "Page" $ "Current" "teams"}}
-{{if .Teams}}<div rst-list>
-{{range .Teams}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/admin/teams/%d" .ID)) "Main" .Name "Sub" (printf "%s · code %s · created %s" (plural .Members "member" "members") .InviteCode (date $L .CreatedAt "stamp")) "Lead" "accent" "LeadInitial" (initial .Name)}}{{end}}
-</div>
-{{else}}{{template "empty-state" dict "L" $L "Title" "No teams yet." "Body" "Players make their own teams and join them with invite codes."}}{{end}}
+{{/* Every team, newest first, as Rails' table. */}}
+{{define "title"}}Admin - Teams{{end}}
+{{define "content"}}
+<div class="a-head"><h2 class="a-title a-title-bold">Teams</h2><span class="a-sub">{{len .Teams}} total</span></div>
+<div class="a-card a-table-wrap"><table class="a-table"><thead><tr><th>Name</th><th>Members</th><th>Invite Code</th><th>Created</th><th></th></tr></thead><tbody>
+{{range .Teams}}<tr><td class="a-strong"><bdi>{{.Name}}</bdi></td><td>{{.Members}}</td><td class="a-mono">{{.InviteCode}}</td><td>{{.CreatedAt.Format "Jan 02, 15:04"}}</td><td class="end"><a class="a-link" href="{{path $ (printf "/admin/teams/%d" .ID)}}">View</a></td></tr>{{end}}
+{{if not .Teams}}<tr><td colspan="5" class="a-empty">No teams yet.</td></tr>{{end}}
+</tbody></table></div>
 {{end}}

@@ -1,14 +1,10 @@
-{{/* The attendees, newest first: every account but the admins'. */}}
-{{define "up"}}{{path $ "/admin"}}{{end}}
-{{define "upLabel"}}Admin{{end}}
-{{define "title"}}Attendees{{end}}
-{{define "content"}}{{$L := localizer $}}
-{{template "page-header" dict "L" $L "Title" "Attendees" "Sub" (printf "%d registered" (len .Attendees)) "ActionHref" (path $ "/admin/attendees/new") "ActionLabel" "Add single" "ActionIcon" "plus"}}
-{{template "admin-tabs" dict "Page" $ "Current" "attendees"}}
-<p><a rst-btn href="{{path $ "/admin/attendees/bulk_new"}}">Bulk import</a></p>
-{{if .Attendees}}<div rst-list>
-{{range .Attendees}}<div rst-row><span rst-row-lead data-lead="neutral" aria-hidden="true">{{initial .DisplayName}}</span><span rst-row-main><span><bdi>{{.Email}}</bdi></span><small rst-row-sub>{{if .FirstName}}<bdi>{{.DisplayName}}</bdi> · {{end}}registered {{date $L .CreatedAt "dateYear"}} · {{plural .Adventures "adventure" "adventures"}}</small></span><a rst-btn="sm ghost" href="{{path $ (printf "/admin/attendees/%d/delete" .ID)}}">Remove…</a></div>
-{{end}}
-</div>
-{{else}}{{template "empty-state" dict "L" $L "Title" "No attendees registered yet." "Body" "Admins create every account; attendees sign in with the password they are given." "ActionHref" (path $ "/admin/attendees/new") "ActionLabel" "Add first attendee"}}{{end}}
+{{/* The attendees, newest first: every account but the admins', as
+     Rails' table. */}}
+{{define "title"}}Admin - Attendees{{end}}
+{{define "content"}}
+<div class="a-head"><div><h2 class="a-title a-title-bold">Attendees</h2><p class="a-sub">{{len .Attendees}} registered</p></div><div class="a-actions"><a class="a-btn a-btn-ruby" href="{{path $ "/admin/attendees/new"}}">Add Single</a><a class="a-btn a-btn-gray" href="{{path $ "/admin/attendees/bulk_new"}}">Bulk Import</a></div></div>
+{{if .Attendees}}<div class="a-card a-table-wrap"><table class="a-table"><thead><tr><th>Email</th><th>Registered</th><th>Adventures</th><th class="end">Actions</th></tr></thead><tbody>
+{{range .Attendees}}<tr><td class="a-strong"><bdi>{{.Email}}</bdi></td><td>{{.CreatedAt.Format "Jan 02, 2006"}}</td><td>{{.Adventures}}</td><td class="end"><a class="a-danger-link" href="{{path $ (printf "/admin/attendees/%d/delete" .ID)}}">Remove</a></td></tr>{{end}}
+</tbody></table></div>
+{{else}}<div class="a-card a-empty-card"><p>No attendees registered yet.</p><a class="a-link" href="{{path $ "/admin/attendees/new"}}">Add first attendee</a></div>{{end}}
 {{end}}

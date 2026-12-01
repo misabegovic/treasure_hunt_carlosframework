@@ -1,26 +1,20 @@
-{{/* The admin area's home: the platform in numbers, and the players
-     flagged for a look. */}}
-{{define "up"}}{{path $ "/menu#nav-admin"}}{{end}}
-{{define "title"}}Admin{{end}}
-{{define "content"}}{{$L := localizer $}}{{$counts := .Counts}}
-{{template "page-header" dict "L" $L "Title" "Dashboard" "ActionHref" (path $ "/admin/hunts/new") "ActionLabel" "New hunt" "ActionIcon" "plus"}}
-{{template "admin-tabs" dict "Page" $ "Current" "dashboard"}}
-<div rst-stats>
-{{template "stat" dict "L" $L "Label" "Users" "Value" $counts.Users "Lead" true "Note" (printf "%d admins" $counts.Admins)}}
-{{template "stat" dict "L" $L "Label" "Hunts" "Value" $counts.Hunts "Note" (printf "%d draft · %d approved · %d archived" $counts.Draft $counts.Approved $counts.Archived)}}
-{{template "stat" dict "L" $L "Label" "Locations" "Value" $counts.Locations "Note" (plural $counts.LocationTags "tag" "tags")}}
-{{template "stat" dict "L" $L "Label" "Clues" "Value" $counts.Clues}}
-{{template "stat" dict "L" $L "Label" "Adventures" "Value" $counts.Adventures "Note" (printf "%d in progress · %d completed" $counts.InProgress $counts.CompletedRuns)}}
+{{/* The admin dashboard, as Rails drew it: a card per kind of record,
+     the flagged players, and quick actions. */}}
+{{define "title"}}Admin - Dashboard{{end}}
+{{define "content"}}{{$counts := .Counts}}
+<div class="a-card a-head"><h2>Dashboard</h2></div>
+<div class="a-grid">
+<div class="a-card"><h3 class="a-h3">Users</h3><p class="a-stat">Total Users: <strong>{{$counts.Users}}</strong></p><p class="a-stat">Admin Users: <strong>{{$counts.Admins}}</strong></p></div>
+<div class="a-card"><h3 class="a-h3">Locations</h3><p class="a-stat">Total Locations: <strong>{{$counts.Locations}}</strong></p><p class="a-stat-sm">Unique Tags: <strong>{{$counts.LocationTags}}</strong></p><a class="a-btn a-btn-ruby" href="{{path $ "/admin/locations"}}">Manage Locations →</a></div>
+<div class="a-card"><h3 class="a-h3">Hunts</h3><p class="a-stat">Total Hunts: <strong>{{$counts.Hunts}}</strong></p><p class="a-stat-sm">Draft: <strong>{{$counts.Draft}}</strong> | Approved: <strong>{{$counts.Approved}}</strong> | Archived: <strong>{{$counts.Archived}}</strong><br>Unique Tags: <strong>{{$counts.HuntTags}}</strong></p><a class="a-btn a-btn-ruby" href="{{path $ "/admin/hunts"}}">Manage Hunts →</a></div>
+<div class="a-card"><h3 class="a-h3">Clues</h3><p class="a-stat-sm a-stat">Total Clues: <strong>{{$counts.Clues}}</strong></p><a class="a-btn a-btn-ruby" href="{{path $ "/admin/clues"}}">Manage Clues →</a></div>
+<div class="a-card"><h3 class="a-h3">Adventures</h3><p class="a-stat">Total Adventures: <strong>{{$counts.Adventures}}</strong></p><p class="a-stat-sm">In Progress: <strong>{{$counts.InProgress}}</strong> | Completed: <strong>{{$counts.CompletedRuns}}</strong></p></div>
 </div>
 {{if .Flagged}}
-<div rst-box-head><h2>Flagged users ({{len .Flagged}})</h2></div>
-<div rst-list>
-{{range .Flagged}}<div rst-row><span rst-row-main><span><bdi>{{.DisplayName}}</bdi> <small>{{.Email}}</small></span><small rst-row-sub>{{.FlagReason}} · flagged <time datetime="{{.FlaggedAt.UTC.Format "2006-01-02T15:04:05Z07:00"}}">{{date $L .FlaggedAt "stamp"}}</time></small></span><form method="post" action="{{path $ (printf "/admin/attendees/%d/unflag" .ID)}}"><button rst-btn="sm" type="submit">Unflag</button></form></div>
+<div class="a-card a-flagged"><h3 class="a-h3">Flagged Users ({{len .Flagged}})</h3>
+<div class="a-table-wrap"><table class="a-table"><thead><tr><th>User</th><th>Reason</th><th>Flagged At</th><th class="end">Action</th></tr></thead><tbody>
+{{range .Flagged}}<tr><td><bdi>{{.DisplayName}}</bdi> ({{.Email}})</td><td>{{.FlagReason}}</td><td>{{.FlaggedAt.Format "Jan 02, 15:04"}}</td><td class="end"><form method="post" action="{{path $ (printf "/admin/attendees/%d/unflag" .ID)}}"><button class="a-btn a-btn-green" type="submit">Unflag</button></form></td></tr>{{end}}
+</tbody></table></div></div>
 {{end}}
-</div>
-{{end}}
-<div rst-box-head><h2>Quick actions</h2></div>
-<section rst-box>
-<p class="actions"><a rst-btn href="{{path $ "/admin/locations/new"}}">Create new location</a> <a rst-btn href="{{path $ "/admin/hunts/new"}}">Create new hunt</a> <a rst-btn href="{{path $ "/admin/clues/new"}}">Create new clue</a></p>
-</section>
+<div class="a-card"><h3 class="a-h3">Quick Actions</h3><div class="a-actions"><a class="a-btn a-btn-ruby" href="{{path $ "/admin/locations/new"}}">Create New Location</a><a class="a-btn a-btn-ruby" href="{{path $ "/admin/hunts/new"}}">Create New Hunt</a><a class="a-btn a-btn-ruby" href="{{path $ "/admin/clues/new"}}">Create New Clue</a></div></div>
 {{end}}

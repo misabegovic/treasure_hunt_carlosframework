@@ -66,3 +66,9 @@ func (pager Pager) Items(href func(page int) string) []PageItem {
 	}
 	return items
 }
+
+// End is the position of this page's last row in the list.
+func (pager Pager) End() int {
+	_, to := pager.Bounds()
+	return to
+}

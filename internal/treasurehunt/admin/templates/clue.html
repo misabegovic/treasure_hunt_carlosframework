@@ -1,31 +1,27 @@
-{{/* One clue: what players read, and the location it leads to. */}}
-{{define "up"}}{{path $ "/admin/clues"}}{{end}}
-{{define "upLabel"}}Clues{{end}}
-{{define "title"}}Clue details{{end}}
-{{define "content"}}{{$L := localizer $}}{{$clue := .Clue}}{{$location := $clue.Location}}
-{{template "back-nav" dict "L" $L "Href" (path $ "/admin/clues") "Label" "Back to clues"}}
-{{template "page-header" dict "L" $L "Title" (or $clue.Title "Clue details") "ActionHref" (path $ (printf "/admin/clues/%d/edit" $clue.ID)) "ActionLabel" "Edit"}}
-<div rst-box-head><h2>Clue information</h2></div>
-<section rst-box>
-<p><a href="{{path $ (printf "/admin/hunts/%d" $clue.Hunt.ID)}}">{{$clue.Hunt.Name}}</a> · <a href="{{path $ (printf "/admin/locations/%d" $location.ID)}}">{{$location.Name}}</a></p>
-{{template "detail-list" dict "L" $L "Items" (list
-  (dict "Label" "Difficulty" "Value" $clue.Difficulty.Label)
-  (dict "Label" "Riddle" "Value" (or $clue.Riddle "No riddle"))
-  (dict "Label" "Description" "Value" (or $clue.Description "—")))}}
-</section>
-<div rst-box-head><h2>Location details</h2></div>
-<section rst-box>
-{{template "detail-list" dict "L" $L "Items" (list
-  (dict "Label" "City" "Value" $location.City)
-  (dict "Label" "Country" "Value" $location.Country)
-  (dict "Label" "Coordinates" "Value" (printf "%v, %v" $location.Lat $location.Long) "Mono" true)
-  (dict "Label" "Unlock radius" "Value" (radiusLong $location.UnlockRadius))
-  (dict "Label" "Tags" "Value" (tagList $location.Tags)))}}
-<p><a href="{{mapsURL $location.Lat $location.Long}}" rel="noopener" target="_blank">View on Google Maps</a></p>
-</section>
-{{with $clue.Reasoning}}<div rst-box-head><h2>Reasoning</h2></div><section rst-box><p>{{.}}</p></section>{{end}}
-{{with $clue.Hints}}<div rst-box-head><h2>Hints</h2></div><section rst-box><ul class="hint-list">{{range .}}<li>{{.}}</li>{{end}}</ul></section>{{end}}
-{{with $clue.FunFact}}<div rst-box-head><h2>Fun fact</h2></div><section rst-box><p>{{.}}</p></section>{{end}}
-<p class="foot-line">Created {{date $L $clue.CreatedAt "stamp"}} · last updated {{date $L $clue.UpdatedAt "stamp"}}</p>
-<p><a rst-btn="danger" href="{{path $ (printf "/admin/clues/%d/delete" $clue.ID)}}">Delete…</a></p>
+{{/* One clue, as Rails' show page. */}}
+{{define "title"}}Admin - Clue Details{{end}}
+{{define "content"}}{{$clue := .Clue}}{{$location := $clue.Location}}
+<div class="a-card a-head"><h2>Clue Details</h2><div class="a-actions"><a class="a-btn a-btn-ruby" href="{{path $ (printf "/admin/clues/%d/edit" $clue.ID)}}">Edit</a><a class="a-btn a-btn-red" href="{{path $ (printf "/admin/clues/%d/delete" $clue.ID)}}">Delete</a><a class="a-btn a-btn-gray" href="{{path $ "/admin/clues"}}">Back to Clues</a></div></div>
+<div class="a-card a-wide a-4xl">
+<div class="a-cols">
+<div><h3 class="a-h3">Clue Information</h3><dl class="a-facts">
+<div><dt>Hunt</dt><dd><a class="a-link" href="{{path $ (printf "/admin/hunts/%d" $clue.Hunt.ID)}}">{{$clue.Hunt.Name}}</a></dd></div>
+<div><dt>Location</dt><dd><a class="a-link" href="{{path $ (printf "/admin/locations/%d" $location.ID)}}">{{$location.Name}}</a></dd></div>
+<div><dt>Difficulty</dt><dd><span class="a-pill a-pill-lg">{{$clue.Difficulty.Label}}</span></dd></div>
+<div><dt>Title</dt><dd>{{with $clue.Title}}{{.}}{{else}}<span class="a-muted">No title</span>{{end}}</dd></div>
+<div><dt>Riddle</dt><dd>{{with $clue.Text}}{{.}}{{else}}<span class="a-muted">No riddle</span>{{end}}</dd></div>
+</dl></div>
+<div><h3 class="a-h3">Location Details (Delegated)</h3><dl class="a-facts">
+<div><dt>City</dt><dd>{{$location.City}}</dd></div>
+<div><dt>Country</dt><dd>{{$location.Country}}</dd></div>
+<div><dt>Coordinates</dt><dd>{{$location.Lat}}, {{$location.Long}}<br><small><a class="a-link" href="{{mapsURL $location.Lat $location.Long}}" rel="noopener" target="_blank">View on Google Maps</a></small></dd></div>
+<div><dt>Unlock Radius</dt><dd>{{radiusLong $location.UnlockRadius}}</dd></div>
+<div><dt>Tags</dt><dd>{{if $location.Tags}}<span class="a-tags">{{range $location.Tags}}<span class="a-tag">{{.}}</span>{{end}}</span>{{else}}<span class="a-muted">No tags</span>{{end}}</dd></div>
+</dl></div>
+</div>
+{{with $clue.Reasoning}}<div class="a-section"><h3 class="a-h3">Reasoning</h3><p>{{.}}</p></div>{{end}}
+{{with $clue.Hints}}<div class="a-section"><h3 class="a-h3">Hints</h3><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+{{with $clue.FunFact}}<div class="a-section"><h3 class="a-h3">Fun Fact</h3><p>{{.}}</p></div>{{end}}
+<div class="a-meta"><p>Created: {{$clue.CreatedAt.Format "January 02, 2006 at 03:04 PM"}}</p><p>Last updated: {{$clue.UpdatedAt.Format "January 02, 2006 at 03:04 PM"}}</p></div>
+</div>
 {{end}}

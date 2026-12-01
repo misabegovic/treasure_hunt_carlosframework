@@ -1,22 +1,35 @@
-{{/* The sign-in page, drawn by the password plugin's RenderSignin.
-     Admins hand out every account, so there is no sign-up link. */}}
-{{define "up"}}{{path $ "/menu#nav-login"}}{{end}}
+{{/* The sign-in page, drawn by the password plugin's RenderSignin, in
+     Rails' split layout: the chest on the left, the form on the right. */}}
 {{define "title"}}Sign in{{end}}
 {{define "content"}}{{$L := localizer $}}
-{{template "page-header" dict "L" $L "Title" "Sign in." "Sub" "Welcome back, Rubyist."}}
+<div class="signin">
+<div class="signin-art">
+<div class="glow glow-tr glow-tr-strong" aria-hidden="true"></div>
+<img src="{{path $ (asset "static/treasure_chest.webp")}}" alt="">
+<div>
+{{with opt $ "Conference"}}<p class="kicker">{{.Name}} · {{.City}}</p>{{end}}
+<h2>Two hunts. One €3,000 chest. One sweet reward.</h2>
+<p class="pitch">Sign in with your conference credentials to start solving riddles across the city.</p>
+</div>
+</div>
+<div class="signin-panel">
+<div class="signin-box">
+<p class="eyebrow">Authenticate</p>
+<h1 class="display">Sign in.</h1>
+<p class="welcome">Welcome back, Rubyist.</p>
 {{with .Content}}
-<div rst-box-head><h2>{{with opt $ "Conference"}}{{.Name}} · {{.City}}{{end}}</h2></div>
-<section rst-box>
-<p>Sign in with your conference credentials to start solving riddles across the city.</p>
-{{template "form-error" (withL (.Error) $L)}}
 <form rst-form method="post" action="{{path $ "/login"}}"{{with .Proof}} {{.Attrs}}{{end}}>
+{{template "form-error" (withL (.Error) $L)}}
 {{with .Proof}}{{.Fields}}{{end}}
 <input type="hidden" name="return_to" value="{{.ReturnTo}}">
 {{template "field-text" dict "L" $L "Name" "email" "Label" "Email" "Type" "email" "Value" .Email "Required" true "Autocomplete" "email" "Autofocus" true}}
 {{template "field-text" dict "L" $L "Name" "password" "Label" "Password" "Type" "password" "Required" true "Autocomplete" "current-password"}}
-{{template "form-foot" dict "L" $L "Submit" "Sign in" "Proof" .Proof "CancelHref" (path $ "/") "CancelLabel" "Back to home"}}
+{{template "form-foot" dict "L" $L "Submit" "Sign in →" "Proof" .Proof}}
 </form>
 {{with .Proof}}{{.Script}}{{end}}
-</section>
 {{end}}
+<p class="signin-back"><a href="{{path $ "/"}}">← Back to home</a></p>
+</div>
+</div>
+</div>
 {{end}}

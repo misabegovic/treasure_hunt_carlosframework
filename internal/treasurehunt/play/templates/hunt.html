@@ -1,35 +1,43 @@
-{{/* A hunt's brief: what the route is, and how to set out on it. */}}
-{{define "up"}}{{if .SignedIn}}{{path $ "/dashboard"}}{{else}}{{path $ "/"}}{{end}}{{end}}
-{{define "upLabel"}}{{if .SignedIn}}Dashboard{{else}}Home{{end}}{{end}}
+{{/* A hunt's brief, as Rails drew it: the name, its numbers, the route,
+     the way in, and the player's past runs of it. */}}
 {{define "title"}}{{.Brief.Hunt.Name}}{{end}}
-{{define "content"}}{{$L := localizer $}}{{$brief := .Brief}}
-{{template "back-nav" dict "L" $L "Href" (path $ .Back) "Label" "Back"}}
-<p class="eyebrow">Mission brief</p>
-{{template "page-header" dict "L" $L "Title" $brief.Hunt.Name}}
-<div rst-stats>
-{{template "stat" dict "L" $L "Label" "Locations" "Value" $brief.Total "Lead" true}}
-{{if $brief.Hunt.EstimatedDurationMin}}{{template "stat" dict "L" $L "Label" "Duration" "Value" (printf "~%dm" (deref $brief.Hunt.EstimatedDurationMin))}}{{else}}{{template "stat" dict "L" $L "Label" "Duration" "Value" "—"}}{{end}}
-{{template "stat" dict "L" $L "Label" "Reward" "Value" "X · ?"}}
-</div>
-{{with $brief.Hunt.Description}}<p class="lead">{{.}}</p>{{end}}
+{{define "content"}}{{$brief := .Brief}}
+<div class="scene">
+<div class="glow glow-tr" aria-hidden="true"></div>
+<div class="mapgrid" aria-hidden="true"></div>
+<div class="wrap wrap-3xl wrap-brief">
+<p><a class="link-back" href="{{path $ .Back}}">{{template "chevron"}}Back</a></p>
+<div class="brief-title"><p class="eyebrow">Mission brief</p><h1 class="display display-6">{{$brief.Hunt.Name}}</h1></div>
+<dl class="telemetry">
+<div><dt>Locations</dt><dd>{{printf "%02d" $brief.Total}}</dd></div>
+<div><dt>Duration</dt><dd>{{if $brief.Hunt.EstimatedDurationMin}}~{{deref $brief.Hunt.EstimatedDurationMin}}m{{else}}—{{end}}</dd></div>
+<div><dt>Reward</dt><dd class="reward">X · ?</dd></div>
+</dl>
+{{with $brief.Hunt.Description}}<p class="brief-about">{{.}}</p>{{end}}
 {{if $brief.Total}}
-<div rst-box-head><h2>The route</h2></div>
-<section rst-box>
-{{template "play-route" dict "L" $L "Progress" $brief.Progress "Started" $brief.Active "Name" "Route"}}
-</section>
-{{end}}
-<section rst-box class="brief-action">
-{{if not .SignedIn}}<a rst-btn="primary lg" href="{{path $ "/login"}}">Log in to begin</a>
-{{else if not $brief.Total}}<p>This hunt has no clues yet and cannot be started.</p>
-{{else if $brief.Active}}<p class="eyebrow">Adventure in progress</p>
-<a rst-btn="primary lg" href="{{path $ (printf "/adventures/%d" $brief.Active.ID)}}">Resume mission</a>
-{{else}}<form method="post" action="{{path $ (printf "/hunts/%d/adventures" $brief.Hunt.ID)}}"><button rst-btn="primary lg" type="submit">Start adventure</button></form>{{end}}
-</section>
-{{if $brief.Past}}
-<div rst-box-head><h2>Past attempts · {{$brief.Pager.Total}}</h2></div>
-<div rst-list>
-{{range $brief.Past}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/adventures/%d" .ID)) "Main" (printf "Cleared · %d/%d" (len .SolvedClueIDs) $brief.Total) "Sub" (printf "%s · %s" (date $L .UpdatedAt "dateYear") (plural .HintsUsed "hint" "hints")) "Lead" "positive"}}{{end}}
+<div class="brief-route">
+<p class="eyebrow eyebrow-quiet">The route</p>
+{{template "play-route" dict "Progress" $brief.Progress "Name" "Route" "Live" $brief.Active "Large" true "Glow" true}}
+{{template "play-legend" dict "Progress" $brief.Progress "Started" $brief.Active}}
 </div>
-{{if $brief.Pages}}{{template "pagination" dict "L" $L "Items" $brief.Pages "Label" "Past attempts"}}{{end}}
 {{end}}
+<div class="card card-roomy brief-action">
+{{if not .SignedIn}}<a class="btn btn-ruby btn-xl btn-block" href="{{path $ "/login"}}">Log in to begin {{template "arrow"}}</a>
+{{else if not $brief.Total}}<p class="none">This hunt has no clues yet and cannot be started.</p>
+{{else if $brief.Active}}<p class="eyebrow eyebrow-accent">Adventure in progress</p>
+<a class="btn btn-ruby btn-xl btn-block" href="{{path $ (printf "/adventures/%d" $brief.Active.ID)}}">{{icon "play"}} Resume mission</a>
+{{else}}<form method="post" action="{{path $ (printf "/hunts/%d/adventures" $brief.Hunt.ID)}}"><button class="btn btn-ruby btn-xl btn-block" type="submit">{{icon "play"}} Start adventure</button></form>{{end}}
+</div>
+{{if $brief.Past}}
+<div>
+<p class="eyebrow eyebrow-quiet">Past attempts · {{$brief.Pager.Total}}</p>
+<ul class="past">
+{{range $brief.Past}}<li><a href="{{path $ (printf "/adventures/%d" .ID)}}"><span class="what"><span class="dot"></span><span><p class="title">Cleared · {{len .SolvedClueIDs}}/{{$brief.Total}}</p><p class="when">{{.UpdatedAt.Format "Jan 02, 2006"}} · {{plural .HintsUsed "hint" "hints"}}</p></span></span>{{template "chevron-right"}}</a></li>
+{{end}}
+</ul>
+{{template "th-pager" dict "Pager" $brief.Pager "Items" $brief.Pages}}
+</div>
+{{end}}
+</div>
+</div>
 {{end}}
