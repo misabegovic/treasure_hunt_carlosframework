@@ -2,6 +2,7 @@
      fellow explorers across all of them. */}}
 {{define "up"}}{{path $ "/menu#nav-dashboard"}}{{end}}
 {{define "title"}}Dashboard{{end}}
+{{define "head"}}{{template "app-install" .}}{{end}}
 {{define "content"}}{{$L := localizer $}}
 {{with .Conference}}<p class="eyebrow">{{.City}} · Two routes · Two rewards</p>{{end}}
 {{template "page-header" dict "L" $L "Title" (printf "Greetings, %s." .Greeting) "Sub" "Each route ends at its own X. One holds €3,000 in the chest. The other holds something sweet. You won't know which is which until you reach the end."}}

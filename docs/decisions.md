@@ -100,3 +100,21 @@ The game rules are Rails' and live in `core` (`checks.go`, `claims.go`, `hints.g
 - **The photo is served at `/hunts/{id}/treasure_image`** to admins and to players who completed the hunt (teammates complete with the team, D-005), with `private, no-store`; anyone else gets a 404. Active Storage URLs were public to anyone holding one. The Laravel port made the same change.
 - **Attendees** get Rails' 10-character random password, shown once in the notice after a single add. A bulk import answers with its results page directly, with `no-store`, so the passwords are shown once and kept nowhere: addresses split on newlines, commas and semicolons, duplicates dropped, each refused address listed with its reason. An admin account is never removed from the attendee list (403), as in Rails.
 - **Admin page weights.** The lists and a hunt's page carry recorded first-load weights: the section tabs and row menus put them a few hundred bytes over the 16 kB budget.
+
+## D-009: PWA, error pages and deploy (2026-12-01)
+
+- **The PWA is Rastrillo's PWA kit** (`amadan.net/rastrillo/pwa` v0.1.0) instead of Rails' hand-written manifest and network-first worker. The manifest is built from the conference config at boot and served at `/manifest.webmanifest`, and at Rails' `/manifest` too. The worker (`/sw.js`, and Rails' `/service-worker`, so phones that installed the Rails app still update) imports the kit's and shows Rails' offline copy ("You're offline… Reconnect and try again.") as a public page with a Retry link instead of Rails' inline `onclick`. The worker serves that page under its own policy, which allows its inline styles, so its template lives in `_offline/`, outside what `rastrillo csp` checks for the pages' stricter policy. Like Rails', it caches no pages or data.
+- **The worker is registered from the landing page and the dashboard only** (`static/install.mjs`), which every player passes through; once installed it serves the whole app. A script of the app's own on a page keeps all of `tokens.css`'s rules, which put every page over its first-load budget when the registration was on all of them.
+- **Icons:** 192, 512 and 180 px PNGs made from the Rails app's `icon.webp`.
+- **Error pages are the framework's** (`ui`'s `error-page` partial in the app's layout), with a reference on a 500 that matches the log line, instead of Rails' static `public/*.html`. Rails' 422 "session expired" page has no counterpart: CSRF is checked by origin, so there is no token to expire.
+- **Deploy:** on CARLOS, the binary itself (`make release`, `carlos deploy`), with the platform's bucket for photos. The Rails app's Kamal config is not ported; the `Dockerfile` (a static binary on a distroless image, the database on a `/data` volume) and `railway.toml` replace its Docker and Railway setup for hosting elsewhere. `GET /healthz` replaces Rails' `/up`.
+- **The browser drive** (`go test -tags browser ./...`) walks the Vienna example in Chromium: the landing page, signing in through the proof of work, the dashboard, a hunt's brief, starting it, the leaderboard and the admin area, failing on any console error or failed request.
+
+## D-010: Not ported (2026-12-01)
+
+- **Rollbar error reporting.** Rastrillo logs every 500 with a reference the error page shows; hook an error tracker into the logger when one is chosen.
+- **`allow_browser versions: :modern`.** Fiesta's CSS already needs Chrome 123, Safari 17.5 or Firefox 121; an older browser gets a plainer page rather than Rails' 406.
+- **The `stats_counter` Stimulus controller**, which no Rails view used. `/stats` itself is ported (D-007).
+- **Rails' price, AI generation and Google Places columns** (D-002), and the `TargetQueue` model.
+- **Solid Queue, Solid Cache and Solid Cable.** Nothing runs in the background: the stats cache is in memory (D-007), and live updates are Rastrillo's `live` hub (D-007).
+- **The scaffold's API and MCP doors** stay mounted at `/api/v1` and `/api/v1/mcp` with no operations on them, as Rails had no API. An operation added later is guarded by `authorize` in `api.go`, which must then repeat the admin rule for admin operations.

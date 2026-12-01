@@ -1,5 +1,6 @@
 {{/* The landing page for a visitor who is not signed in. */}}
 {{define "up"}}{{path $ "/menu"}}{{end}}
+{{define "head"}}{{template "app-install" .}}{{end}}
 {{define "content"}}{{$L := localizer $}}{{$conference := .Conference}}
 <section class="hero">
 <p class="eyebrow">Live · {{$conference.Dates}} · {{$conference.City}}</p>

@@ -9,7 +9,6 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"log/slog"
@@ -36,22 +35,43 @@ func Run(
 	args []string, schema *migrate.Set, stdout io.Writer,
 	logger *slog.Logger,
 ) error {
-	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
-	path := flags.String("db", "treasurehunt.db", "SQLite database path")
-	if err := flags.Parse(args[1:]); err != nil {
+	path, rest, err := databasePath(args[1:])
+	if err != nil {
 		return err
 	}
-	database, err := open(*path, schema, logger)
+	database, err := open(path, schema, logger)
 	if err != nil {
 		return err
 	}
 	defer database.Close()
 	switch args[0] {
 	case "seed":
-		return seed(database.G, flags.Args(), stdout)
+		return seed(database.G, rest, stdout)
 	default:
-		return admin(database.G, flags.Args(), stdout)
+		return admin(database.G, rest, stdout)
 	}
+}
+
+// databasePath takes -db from anywhere in the arguments, before or
+// after the command's own, as the usage lines write it.
+func databasePath(args []string) (string, []string, error) {
+	path, rest := "treasurehunt.db", []string{}
+	for index := 0; index < len(args); index++ {
+		switch name, value, hasValue := strings.Cut(args[index], "="); name {
+		case "-db", "--db":
+			if !hasValue {
+				index++
+				if index == len(args) {
+					return "", nil, errors.New("-db needs a path")
+				}
+				value = args[index]
+			}
+			path = value
+		default:
+			rest = append(rest, args[index])
+		}
+	}
+	return path, rest, nil
 }
 
 // open finds the database where Resolve would, inside $STATE_DIRECTORY

@@ -19,3 +19,4 @@ weight GET /admin/locations   17700  admin list: the section tabs over rows that
 weight GET /admin/clues       17700  admin list: the section tabs over rows that each carry a row menu
 weight GET /admin/teams       17700  admin list: the section tabs over rows with their status markers
 weight GET /admin/hunts/{id}  18000  a hunt's facts, its clues in order, its treasure and its status pill
+perf  GET /pwa/*         skip  the PWA kit's worker and client scripts, not a screen

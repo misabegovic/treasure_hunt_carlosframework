@@ -6,9 +6,9 @@
 <meta name="application-name" content="{{.ShortName}}">{{end}}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" href="{{path $ (asset "static/icon.png")}}" type="image/png">
-<link rel="apple-touch-icon" href="{{path $ (asset "static/icon.png")}}">
-<link rel="manifest" href="{{path $ "/manifest"}}">
+<link rel="icon" href="{{path $ (asset "static/icon-192.png")}}" type="image/png">
+<link rel="apple-touch-icon" href="{{path $ (asset "static/icon-180.png")}}">
+<link rel="manifest" href="{{path $ "/manifest.webmanifest"}}">
 <link rel="stylesheet" href="{{path $ (asset "static/app.css")}}">{{end}}
 
 {{define "app-brand"}}<a rst-shell-brand href="{{path $ "/"}}"><img class="brand-logo" src="{{path $ (asset "static/logo.svg")}}" alt="{{with opt $ "Conference"}}{{.Name}}{{end}}" width="88" height="28"></a>{{end}}
@@ -55,3 +55,9 @@
 {{/* admin-errors — a form's problems as one alert above the fields, as
      Rails listed them, for an admin to read before scrolling. */}}
 {{define "admin-errors"}}{{with .Errors}}{{$L := localizer $.Page}}<div rst-callout rst-tone="negative" role="alert"><span rst-callout-ic aria-hidden="true">{{icon "x-circle"}}</span><div rst-callout-body><strong>Please fix the following errors:</strong><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></div></div>{{end}}{{end}}
+
+{{/* app-install — registers the service worker. Only the landing page
+     and the dashboard load it, since every player passes through one of
+     them and the worker then serves the whole app: a script of the
+     app's own on a page keeps every rule of tokens.css. */}}
+{{define "app-install"}}<script type="module" src="{{path $ (asset "static/install.mjs")}}"></script>{{end}}

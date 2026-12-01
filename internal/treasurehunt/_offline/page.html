@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline — {{.ShortName}}</title>
+<style>
+body { font-family: system-ui, sans-serif; background: #faf9f7;
+  color: #1a1a2e; min-height: 100dvh; display: grid; place-items: center;
+  margin: 0; }
+main { text-align: center; padding: 2rem; max-width: 28rem; }
+p { color: #52525c; line-height: 1.6; }
+a { display: inline-block; padding: .75rem 2rem; background: {{.ThemeColor}};
+  color: #fff; border-radius: .5rem; font-weight: 600;
+  text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+<h1>You're offline</h1>
+<p>The treasure hunt needs an internet connection for GPS and clue verification. Reconnect and try again.</p>
+<a href="/">Retry</a>
+<p>{{.Name}} · {{.City}}</p>
+</main>
+</body>
+</html>

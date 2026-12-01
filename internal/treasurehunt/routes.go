@@ -25,6 +25,7 @@ func Routes(routes *action.Routes, app *App) {
 	routes.Mount("/api/v1", app.api, "api")
 	routes.Mount("/pow", http.StripPrefix("/pow/", powAssets.Handler()),
 		"pow")
+	app.mountPWA(routes)
 	// Every page and form goes in this group: it is what checks CSRF.
 	routes.Group(func(guarded *action.Routes) {
 		guarded.Guard("csrf", csrf.Protect(app.origin))

@@ -1,0 +1,14 @@
+# Railway deployment (https://railway.com), off CARLOS: builds the
+# Dockerfile. Attach a volume at /data for the SQLite file, and set
+# TREASUREHUNT_ORIGIN to the public https:// address and
+# TREASUREHUNT_INSTANCE_KEY to a long random secret.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/healthz"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
