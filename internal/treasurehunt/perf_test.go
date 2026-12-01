@@ -79,6 +79,9 @@ var perfExpect = map[string]int{
 	"/":      http.StatusSeeOther,
 	"/login": http.StatusSeeOther,
 	"/home":  http.StatusSeeOther,
+	// The admin is in a team, so the forms to make or join one redirect.
+	"/team/new":  http.StatusSeeOther,
+	"/team/join": http.StatusSeeOther,
 }
 
 // seedPerf writes the rows the walked screens show: an admin, and as
@@ -96,6 +99,10 @@ func seedPerf(t *testing.T, database *gorm.DB) {
 		t.Fatal(err)
 	}
 	game := core.NewGame(database, nil, nil)
+	team, err := game.CreateTeam(t.Context(), admin.ID, "Perf crew")
+	if err != nil {
+		t.Fatal(err)
+	}
 	seedPlay(t, game, admin, 5)
 	for number := range 40 {
 		player := core.User{PasswordHash: hash,
@@ -104,6 +111,12 @@ func seedPerf(t *testing.T, database *gorm.DB) {
 			t.Fatal(err)
 		}
 		seedPlay(t, game, player, number%10)
+		if number < 7 {
+			_, err := game.JoinTeam(t.Context(), player.ID, team.InviteCode)
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 }
 

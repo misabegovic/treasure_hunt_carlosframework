@@ -3,7 +3,9 @@ package treasurehunt
 import (
 	"io/fs"
 
+	"treasurehunt/internal/treasurehunt/board"
 	"treasurehunt/internal/treasurehunt/play"
+	"treasurehunt/internal/treasurehunt/teams"
 )
 
 // feature is one feature package's templates: its page names, each
@@ -18,4 +20,6 @@ type feature struct {
 // with the layout once at boot.
 var features = []feature{
 	{play.Templates, play.Prefix, play.Pages},
+	{teams.Templates, teams.Prefix, teams.Pages},
+	{board.Templates, board.Prefix, board.Pages},
 }

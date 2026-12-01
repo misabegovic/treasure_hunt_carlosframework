@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -98,7 +99,8 @@ func (here *world) start(user core.User, hunt core.Hunt) core.Adventure {
 }
 
 func (here *world) team(name string, members ...core.User) core.Team {
-	team := core.Team{Name: name, InviteCode: name[:3] + "123"}
+	team := core.Team{Name: name,
+		InviteCode: strings.ToUpper(name[:3]) + "123"}
 	here.create(&team)
 	for _, member := range members {
 		here.create(&core.TeamMembership{TeamID: team.ID,

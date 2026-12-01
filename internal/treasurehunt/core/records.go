@@ -29,3 +29,13 @@ func (clue Clue) Text() string {
 	}
 	return clue.Description
 }
+
+// Numeral is a route's number as the Rails app wrote it: I, II, III.
+func Numeral(index int) string {
+	numerals := []string{"I", "II", "III", "IV", "V", "VI", "VII",
+		"VIII", "IX", "X"}
+	if index < len(numerals) {
+		return numerals[index]
+	}
+	return strings.Repeat("I", index+1)
+}

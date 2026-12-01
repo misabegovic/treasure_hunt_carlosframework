@@ -107,3 +107,11 @@ h1 { font-family: var(--th-display); }
   font-weight: 400; }
 .check p { margin: 0; }
 [rst-btn]:disabled { opacity: .55; cursor: not-allowed; }
+
+/* The leaderboard and the team's progress. */
+.board { margin-bottom: 1.5rem; }
+.board-meter { display: block; margin-top: .35rem; max-width: 22rem; }
+.board-count { color: var(--rst-text-muted); font-size: .9rem; }
+.board-mine { border-top: 1px dashed var(--rst-line-strong); }
+.board-you { background: var(--rst-accent-soft); }
+.team-leave { margin-top: 1.5rem; }

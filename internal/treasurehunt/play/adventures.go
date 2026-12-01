@@ -25,6 +25,7 @@ func (deps *Deps) adventureStart(visit *action.Visit) {
 		alerted(visit, err, core.HuntPage.For(huntID)) {
 		return
 	}
+	deps.Notify(standingsTopic)
 	visit.Flash("Adventure started! Good luck!")
 	visit.Redirect(core.AdventurePage.For(adventure.ID))
 }

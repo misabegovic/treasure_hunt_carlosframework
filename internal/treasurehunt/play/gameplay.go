@@ -65,6 +65,7 @@ func (deps *Deps) clueClaim(visit *action.Visit) {
 	if alerted(visit, err, back) {
 		return
 	}
+	deps.Notify(standingsTopic)
 	visit.Flash(solvedMessage(adventure))
 	visit.Redirect(back)
 }
@@ -100,6 +101,7 @@ func (deps *Deps) forceClaim(visit *action.Visit) {
 	if alerted(visit, err, back) {
 		return
 	}
+	deps.Notify(standingsTopic)
 	visit.Flash(solvedMessage(adventure))
 	visit.Redirect(back)
 }
@@ -136,6 +138,7 @@ func (deps *Deps) abandon(visit *action.Visit) {
 	if alerted(visit, err, core.AdventurePage.For(adventure.ID)) {
 		return
 	}
+	deps.Notify(standingsTopic)
 	visit.Flash("Adventure abandoned.")
 	visit.Redirect(core.HuntPage.For(adventure.HuntID))
 }

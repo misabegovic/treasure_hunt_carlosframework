@@ -6,8 +6,10 @@ import (
 	"amadan.net/rastrillo/rastrillo/action"
 	"amadan.net/rastrillo/rastrillo/csrf"
 
+	"treasurehunt/internal/treasurehunt/board"
 	"treasurehunt/internal/treasurehunt/core"
 	"treasurehunt/internal/treasurehunt/play"
+	"treasurehunt/internal/treasurehunt/teams"
 )
 
 const livePage action.Path = "/live"
@@ -34,5 +36,7 @@ func Routes(routes *action.Routes, app *App) {
 		guarded.Get(menuPage, app.menu)
 		guarded.Handle(http.MethodGet, livePage, app.live.Handler(), "live")
 		play.Mount(guarded, app.play, app.sessions.Require)
+		teams.Mount(guarded, app.teams, app.sessions.Require)
+		board.Mount(guarded, app.board)
 	})
 }

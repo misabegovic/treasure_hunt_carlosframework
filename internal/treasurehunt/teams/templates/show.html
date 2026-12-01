@@ -1,0 +1,29 @@
+{{/* The player's crew: its invite code, its members and its progress. */}}
+{{define "up"}}{{path $ "/menu#nav-team"}}{{end}}
+{{define "title"}}{{.Team.Team.Name}}{{end}}
+{{define "content"}}{{$L := localizer $}}{{$team := .Team}}
+<p class="eyebrow">Crew</p>
+{{template "page-header" dict "L" $L "Title" $team.Team.Name "Sub" (printf "%s aboard" (plural (len $team.Members) "explorer" "explorers"))}}
+<div rst-box-head><h2>Invite code</h2></div>
+<section rst-box>
+<div rst-snippet><code class="code">{{$team.Team.InviteCode}}</code><button type="button" rst-btn="sm" rst-snippet-copy hidden>Copy</button><span rst-snippet-status role="status"></span></div>
+<p>Share this code so other Rubyists can join your crew.</p>
+<form method="post" action="{{path $ "/team/regenerate_code"}}"><button rst-btn type="submit">Regenerate</button></form>
+</section>
+<div rst-box-head><h2>Members</h2></div>
+<div rst-list>
+{{range $team.Members}}<div rst-row><span rst-row-lead data-lead="accent" aria-hidden="true">{{initial .DisplayName}}</span><span rst-row-main><span><bdi>{{.DisplayName}}</bdi>{{if eq .ID $.Viewer.User.ID}} {{template "badge" dict "L" $L "Label" "You"}}{{end}}</span></span></div>
+{{end}}
+</div>
+{{if $team.Progress}}
+<div rst-box-head><h2>Hunt progress</h2></div>
+<div rst-list>
+{{range $team.Progress}}<div rst-row><span rst-row-main><span><bdi>{{.Hunt.Name}}</bdi>{{if .Completed}} {{template "badge" dict "L" $L "Label" "Finished" "Tone" "positive"}}{{end}}</span><span class="board-meter">{{template "meter" dict "L" $L "Percent" (percent .Solved .Total) "Text" (printf "%d/%d" .Solved .Total)}}</span></span></div>
+{{end}}
+</div>
+{{end}}
+<section class="team-leave">
+{{if $team.Finished}}<p>You can't leave a team that has claimed treasure.</p>
+{{else}}<a rst-btn="ghost" href="{{path $ "/team/leave"}}">Leave team…</a>{{end}}
+</section>
+{{end}}

@@ -1,0 +1,14 @@
+{{/* Making a crew. Joining one has its own page, one job per screen. */}}
+{{define "up"}}{{path $ "/menu#nav-team"}}{{end}}
+{{define "title"}}Team up{{end}}
+{{define "content"}}{{$L := localizer $}}
+<p class="eyebrow">Crew</p>
+{{template "page-header" dict "L" $L "Title" "Team up." "Sub" "Form a squad to share progress and split the search. Solo works too."}}
+<div rst-box-head><h2>Create a team.</h2><a rst-btn="sm" href="{{path $ "/team/join"}}">Join with a code</a></div>
+<section rst-box>
+<form rst-form method="post" action="{{path $ "/team"}}">
+{{template "field-text" dict "L" $L "Name" "name" "Label" "Team name" "Value" (opt $ "Name") "Error" (index (or (opt $ "Errors") (dict)) "name") "Hint" "e.g. Ruby Hunters, up to 50 characters" "Required" true "Autofocus" true}}
+{{template "form-foot" dict "L" $L "Submit" "Create team" "CancelHref" (path $ "/dashboard") "CancelLabel" "Play solo"}}
+</form>
+</section>
+{{end}}

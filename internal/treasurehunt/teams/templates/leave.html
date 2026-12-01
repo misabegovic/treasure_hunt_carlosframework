@@ -1,0 +1,12 @@
+{{/* Leaving a crew asks first: an empty crew is deleted. */}}
+{{define "up"}}{{path $ "/team"}}{{end}}
+{{define "upLabel"}}Crew{{end}}
+{{define "title"}}Leave {{.Team.Name}}?{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "back-nav" dict "L" $L "Href" (path $ "/team") "Label" "Back to the crew"}}
+{{template "page-header" dict "L" $L "Title" (printf "Leave %s?" .Team.Name)}}
+<section rst-box>
+<p>Your adventures stay yours, but your crew's clues stop reaching you. The last one to leave closes the team.</p>
+{{template "confirm-form" dict "L" $L "Action" (path $ "/team/leave") "Label" "Leave team" "Danger" true "CancelHref" (path $ "/team") "CancelLabel" "Stay"}}
+</section>
+{{end}}

@@ -20,8 +20,10 @@ import (
 
 	// Here, not in main, so the app's tests link the packs too.
 	_ "treasurehunt/gen/locales"
+	"treasurehunt/internal/treasurehunt/board"
 	"treasurehunt/internal/treasurehunt/core"
 	"treasurehunt/internal/treasurehunt/play"
+	"treasurehunt/internal/treasurehunt/teams"
 )
 
 type App struct {
@@ -35,6 +37,8 @@ type App struct {
 	passwords *password.Handlers
 	game      *core.Game
 	play      *play.Deps
+	teams     *teams.Deps
+	board     *board.Deps
 }
 
 // New migrates the database and builds the app, as one router inside the
@@ -93,13 +97,20 @@ func build(
 	app := &App{database: database, logger: logger, origin: origin,
 		api: api, mcp: mcp, sessions: signins, passwords: passwords,
 		game: core.NewGame(database.G, nil, nil)}
-	app.play = &play.Deps{Database: database.G, Game: app.game}
 	app.live, err = live.New(live.Config{
-		Path:   string(livePage),
-		Topics: map[string]live.Allow{},
+		Path: string(livePage),
+		// The standings are public: anyone may hear they moved.
+		Topics: map[string]live.Allow{board.Topic: everyone},
 	})
+	app.play = &play.Deps{Database: database.G, Game: app.game,
+		Notify: app.live.Notify}
+	app.teams = &teams.Deps{Database: database.G, Game: app.game,
+		Notify: app.live.Notify}
+	app.board = &board.Deps{Database: database.G, Now: time.Now}
 	return app, err
 }
+
+func everyone(*http.Request, string) bool { return true }
 
 // Configure sets the serving options for main.go and the perf test, so
 // what the perf lane measures is what production serves.

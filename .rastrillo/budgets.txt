@@ -13,3 +13,4 @@ perf  GET /pow/*         skip  proof-of-work script and worker assets, not a scr
 weight GET /dashboard         20200  each route's card, progress bar, badge and the explorers' list on one screen
 weight GET /hunts/{id}        21400  the brief's stat band, route, past attempts list and its page strip
 weight GET /adventures/{id}   20600  the game screen: clue, check and claim forms, hints, solved list, admin details
+weight GET /team              18900  the invite code with its Copy button, the members and each hunt's meter

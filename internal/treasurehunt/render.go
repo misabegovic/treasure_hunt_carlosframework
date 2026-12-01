@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"html/template"
 	"maps"
+	"math"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"amadan.net/rastrillo/rastrillo"
@@ -56,7 +58,9 @@ func newPages() (*ui.Pages, error) {
 		// Both icon seams, always: icon alone breaks cdn and js icons.
 		Funcs: template.FuncMap{"icon": icons.Icon, "iconAssets": icons.Assets,
 			"asset": assets.Path, "initial": initial, "add": add,
-			"plural": plural, "deref": deref, "accuracy": accuracy},
+			"plural": plural, "deref": deref, "accuracy": accuracy,
+			"numeral": core.Numeral, "medal": medal, "ordinal": ordinal,
+			"percent": percent},
 	})
 }
 
@@ -187,4 +191,34 @@ func accuracy(meters *float64) string {
 		return "Not reported"
 	}
 	return fmt.Sprintf("±%.2f meters", *meters)
+}
+
+// medal is a rank's marker on a board: a medal for the first three.
+func medal(rank int) string {
+	medals := []string{"🏆", "🥈", "🥉"}
+	if rank < len(medals) {
+		return medals[rank]
+	}
+	return fmt.Sprintf("%02d", rank+1)
+}
+
+// ordinal words a place: 1st, 2nd, 3rd, 4th.
+func ordinal(place int) string {
+	suffix := "th"
+	if place%100 < 11 || place%100 > 13 {
+		suffix = map[int]string{1: "st", 2: "nd", 3: "rd"}[place%10]
+		if suffix == "" {
+			suffix = "th"
+		}
+	}
+	return fmt.Sprintf("%d%s", place, suffix)
+}
+
+// percent is how much of total done is, rounded, for a meter.
+func percent(done int, total any) int {
+	whole, _ := strconv.Atoi(fmt.Sprint(total))
+	if whole <= 0 {
+		return 0
+	}
+	return int(math.Round(float64(done) / float64(whole) * 100))
 }

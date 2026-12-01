@@ -23,11 +23,16 @@ const Prefix = "play/"
 var Pages = []string{"play/dashboard", "play/hunt", "play/adventure",
 	"play/abandon", "play/force-claim"}
 
-// Deps is what the player's screens need.
+// Deps is what the player's screens need. Notify tells live pages the
+// standings changed.
 type Deps struct {
 	Database *gorm.DB
 	Game     *core.Game
+	Notify   func(topics ...string)
 }
+
+// standingsTopic is the leaderboard's live topic.
+const standingsTopic = "leaderboard"
 
 const (
 	legacyHomePage action.Path = "/home"

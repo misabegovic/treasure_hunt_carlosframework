@@ -55,7 +55,8 @@ func dashboardRoutes(tx *gorm.DB, userID int64) ([]route, error) {
 func newRoute(
 	index int, hunt core.HuntSummary, adventures []core.Adventure,
 ) route {
-	shown := route{Hunt: hunt, Numeral: numeral(index), State: "idle"}
+	shown := route{Hunt: hunt, Numeral: core.Numeral(index),
+		State: "idle"}
 	for _, state := range []core.AdventureStatus{
 		core.InProgress, core.Completed} {
 		for _, adventure := range adventures {
@@ -73,16 +74,6 @@ func newRoute(
 	}
 	shown.Progress = newProgress(solved, int(hunt.ClueCount))
 	return shown
-}
-
-// numeral is a route's number as the Rails app wrote it: I, II, III.
-func numeral(index int) string {
-	numerals := []string{"I", "II", "III", "IV", "V", "VI", "VII",
-		"VIII", "IX", "X"}
-	if index < len(numerals) {
-		return numerals[index]
-	}
-	return strings.Repeat("I", index+1)
 }
 
 // greeting is the first word of the player's name, capitalized.
