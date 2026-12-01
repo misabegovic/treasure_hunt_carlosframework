@@ -54,3 +54,35 @@ func TeamOf(tx *gorm.DB, userID int64) (*Team, error) {
 	}
 	return &team, nil
 }
+
+// TeamMembers are a team's players in the order they joined.
+func TeamMembers(tx *gorm.DB, teamID int64) ([]User, error) {
+	var members []User
+	err := tx.Joins("JOIN team_memberships ON "+
+		"team_memberships.user_id = users.id").
+		Where("team_memberships.team_id = ?", teamID).
+		Order("team_memberships.created_at, users.id").Find(&members).Error
+	return members, err
+}
+
+// EnsureAdmin makes the account with this email an admin, creating it
+// with the password hash makes when there is none. It reports whether
+// it created the account.
+func EnsureAdmin(
+	tx *gorm.DB, email string, hash func() (string, error),
+) (bool, error) {
+	var user User
+	err := tx.Where("email = ?", email).First(&user).Error
+	if err == nil {
+		return false, tx.Model(&user).Update("admin", true).Error
+	}
+	if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return false, err
+	}
+	hashed, err := hash()
+	if err != nil {
+		return false, err
+	}
+	user = User{Email: email, PasswordHash: hashed, Admin: true}
+	return true, tx.Create(&user).Error
+}

@@ -25,7 +25,3 @@ func (app *App) home(visit *action.Visit) {
 func (app *App) menu(visit *action.Visit) {
 	visit.Render("menu", http.StatusOK, nil)
 }
-
-func (app *App) dashboard(visit *action.Visit) {
-	visit.Render("menu", http.StatusOK, nil)
-}

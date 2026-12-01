@@ -1,0 +1,12 @@
+{{/* Abandoning an adventure is for good, so it has a page of its own. */}}
+{{define "up"}}{{path $ (printf "/adventures/%d" .Adventure.ID)}}{{end}}
+{{define "upLabel"}}Adventure{{end}}
+{{define "title"}}Abandon adventure?{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "back-nav" dict "L" $L "Href" (path $ (printf "/adventures/%d" .Adventure.ID)) "Label" "Back to the adventure"}}
+{{template "page-header" dict "L" $L "Title" "Abandon adventure?"}}
+<section rst-box>
+<p>Your progress will be saved but you can't continue. You can start a new adventure for this hunt.</p>
+{{template "confirm-form" dict "L" $L "Action" (path $ (printf "/adventures/%d/abandon" .Adventure.ID)) "Label" "Abandon" "Danger" true "CancelHref" (path $ (printf "/adventures/%d" .Adventure.ID)) "CancelLabel" "Keep playing"}}
+</section>
+{{end}}

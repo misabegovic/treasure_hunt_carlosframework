@@ -13,12 +13,18 @@ import (
 
 	genlocales "treasurehunt/gen/locales"
 	"treasurehunt/internal/treasurehunt"
+	"treasurehunt/internal/treasurehunt/console"
 )
 
 func main() {
 	// First, so perf's cold budget counts the whole start.
 	started := time.Now()
 	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	if len(os.Args) > 1 && console.Commands[os.Args[1]] {
+		exitOnError(logger, os.Args[1], console.Run(os.Args[1:],
+			treasurehunt.BootSchema, os.Stdout, logger))
+		return
+	}
 	options, err := rastrillo.Resolve(rastrillo.Options{
 		DBPath:        "treasurehunt.db",
 		Logger:        logger,

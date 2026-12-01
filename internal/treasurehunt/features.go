@@ -1,6 +1,10 @@
 package treasurehunt
 
-import "io/fs"
+import (
+	"io/fs"
+
+	"treasurehunt/internal/treasurehunt/play"
+)
 
 // feature is one feature package's templates: its page names, each
 // prefix plus the file's name under templates/.
@@ -12,4 +16,6 @@ type feature struct {
 
 // features lists every feature package's pages, so newPages parses them
 // with the layout once at boot.
-var features = []feature{}
+var features = []feature{
+	{play.Templates, play.Prefix, play.Pages},
+}

@@ -57,9 +57,9 @@ h1 { font-family: var(--th-display); }
    attributes. */
 .route { display: grid; grid-template-columns: auto 1fr auto;
   align-items: center; gap: .5rem; margin-block: .75rem; }
-.route-track { height: .5rem; border-radius: 999px;
+.route-track { display: block; height: .5rem; border-radius: 999px;
   background: var(--rst-surface-2); overflow: hidden; }
-.route-fill { height: 100%; background: var(--rst-accent);
+.route-fill { display: block; height: 100%; background: var(--rst-accent);
   width: var(--route-done, 0%); }
 .route-x { font-weight: 700; color: var(--rst-accent); }
 .route-start { width: .6rem; height: .6rem; border-radius: 50%;
@@ -90,3 +90,20 @@ h1 { font-family: var(--th-display); }
 .watermark { color: var(--rst-text-faint); font-size: .75rem; }
 .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 1.4rem; letter-spacing: .15em; }
+
+/* The adventure page. */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.clue-title { font-family: var(--th-display); font-size: 1.5rem;
+  margin: 0 0 .5rem; }
+.riddle { font-size: 1.1rem; line-height: 1.55; margin: 0 0 1rem; }
+.clue form { margin-block: .75rem; }
+.hint-list { margin: .25rem 0 0; padding-inline-start: 1.25rem; }
+.solved-text { display: block; margin-top: .25rem; }
+.fun-fact { margin-top: .25rem; }
+.route-name { margin: 0 0 .25rem; font-size: 1.25rem; }
+.lead { font-size: 1.05rem; color: var(--rst-text-muted); }
+.abandon { margin-top: 2rem; }
+.check ul { margin: .5rem 0 0; padding-inline-start: 1.25rem;
+  font-weight: 400; }
+.check p { margin: 0; }
+[rst-btn]:disabled { opacity: .55; cursor: not-allowed; }

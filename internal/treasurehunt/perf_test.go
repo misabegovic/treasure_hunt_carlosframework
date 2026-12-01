@@ -3,6 +3,7 @@
 package treasurehunt_test
 
 import (
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -20,6 +21,7 @@ import (
 	"amadan.net/rastrillo/rastrillo/perf/perftest"
 	"amadan.net/rastrillo/rastrillo/pow/powtest"
 
+	rubyconfaustria "treasurehunt/examples/rubyconf_austria"
 	genlocales "treasurehunt/gen/locales"
 	"treasurehunt/internal/treasurehunt"
 	"treasurehunt/internal/treasurehunt/core"
@@ -65,12 +67,18 @@ func TestPerfScreens(t *testing.T) {
 }
 
 // perfPaths gives each route with a parameter the row seedPerf made.
-var perfPaths = map[string]string{}
+var perfPaths = map[string]string{
+	"/hunts/{id}":                  "/hunts/1",
+	"/adventures/{id}":             "/adventures/1",
+	"/adventures/{id}/abandon":     "/adventures/1/abandon",
+	"/adventures/{id}/force_claim": "/adventures/1/force_claim",
+}
 
 // perfExpect is what a signed-in admin gets where it is not a page.
 var perfExpect = map[string]int{
 	"/":      http.StatusSeeOther,
 	"/login": http.StatusSeeOther,
+	"/home":  http.StatusSeeOther,
 }
 
 // seedPerf writes the rows the walked screens show: an admin, and as
@@ -83,6 +91,34 @@ func seedPerf(t *testing.T, database *gorm.DB) {
 	admin := core.User{Email: perfAdmin, PasswordHash: hash, Admin: true}
 	if err := database.Create(&admin).Error; err != nil {
 		t.Fatal(err)
+	}
+	if _, err := core.SeedHunts(database, rubyconfaustria.Hunts); err != nil {
+		t.Fatal(err)
+	}
+	game := core.NewGame(database, nil, nil)
+	seedPlay(t, game, admin, 5)
+	for number := range 40 {
+		player := core.User{PasswordHash: hash,
+			Email: fmt.Sprintf("player%d@example.com", number)}
+		if err := database.Create(&player).Error; err != nil {
+			t.Fatal(err)
+		}
+		seedPlay(t, game, player, number%10)
+	}
+}
+
+// seedPlay starts a player on both hunts and solves some clues of each.
+func seedPlay(t *testing.T, game *core.Game, player core.User, solved int) {
+	for _, huntID := range []int64{1, 2} {
+		adventure, err := game.Start(t.Context(), player.ID, huntID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for range solved {
+			if err := game.ForceClaim(t.Context(), &adventure); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 }
 

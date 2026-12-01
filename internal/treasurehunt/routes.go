@@ -7,6 +7,7 @@ import (
 	"amadan.net/rastrillo/rastrillo/csrf"
 
 	"treasurehunt/internal/treasurehunt/core"
+	"treasurehunt/internal/treasurehunt/play"
 )
 
 const livePage action.Path = "/live"
@@ -32,9 +33,6 @@ func Routes(routes *action.Routes, app *App) {
 		guarded.Get(core.HomePage, app.home)
 		guarded.Get(menuPage, app.menu)
 		guarded.Handle(http.MethodGet, livePage, app.live.Handler(), "live")
-		guarded.Group(func(owned *action.Routes) {
-			owned.Guard("session", app.sessions.Require)
-			owned.Get(core.DashboardPage, app.dashboard)
-		})
+		play.Mount(guarded, app.play, app.sessions.Require)
 	})
 }

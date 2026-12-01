@@ -112,6 +112,15 @@ func (app *testApp) player(t *testing.T, email string) core.User {
 	return user
 }
 
+// admin creates an admin whose password is testPassword.
+func (app *testApp) admin(t *testing.T, email string) core.User {
+	t.Helper()
+	user := app.player(t, email)
+	app.database.Model(&user).Update("admin", true)
+	user.Admin = true
+	return user
+}
+
 func (app *testApp) create(t *testing.T, row any) {
 	t.Helper()
 	if err := app.database.Create(row).Error; err != nil {

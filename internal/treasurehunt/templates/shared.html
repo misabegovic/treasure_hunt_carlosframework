@@ -29,3 +29,14 @@
 {{define "app-account"}}{{with opt $ "Viewer"}}<form data-busy="false" method="post" action="{{path $ "/logout"}}"><button rst-btn type="submit">Log out</button></form>{{else}}<a rst-btn href="{{path $ "/login"}}">Log in</a>{{end}}{{end}}
 
 {{define "app-foot"}}{{with opt $ "Conference"}}<p class="foot-line">{{if .WebsiteURL}}<a href="{{.WebsiteURL}}">{{.Name}}</a> · {{end}}{{.City}}</p>{{end}}{{end}}
+
+{{/* play-route — a route as a bar from the start to its X: Progress (the
+     play package's progress), Started (whether a run is under way), Done
+     (whether the X was reached) and Name (for the bar's label). The fill
+     is a class per step of ten: the CSP drops a style attribute. */}}
+{{define "play-route"}}<div class="route" role="progressbar" aria-valuenow="{{.Progress.Solved}}" aria-valuemin="0" aria-valuemax="{{.Progress.Total}}" aria-label="{{.Name}} progress">
+<span class="route-start" aria-hidden="true"></span>
+<span class="route-track"><span class="route-fill done-{{.Progress.Step}}"></span></span>
+<span class="route-x" aria-hidden="true">✕</span>
+</div>
+<p class="route-legend"><span>Start</span><span>{{if .Started}}{{.Progress.Solved}} of {{end}}{{plural .Progress.Total "clue" "clues"}}</span><span>{{if opt . "Done"}}Reached X{{else}}X · ?{{end}}</span></p>{{end}}

@@ -38,3 +38,22 @@ func (app *testApp) location(
 	app.create(t, &location)
 	return location
 }
+
+// clues lists a hunt's clues in play order.
+func (app *testApp) clues(t *testing.T, hunt core.Hunt) []core.Clue {
+	t.Helper()
+	var clues []core.Clue
+	err := app.database.Preload("Location").Where("hunt_id = ?", hunt.ID).
+		Order("id").Find(&clues).Error
+	if err != nil {
+		t.Fatal(err)
+	}
+	return clues
+}
+
+func (app *testApp) reload(t *testing.T, row any, id int64) {
+	t.Helper()
+	if err := app.database.First(row, id).Error; err != nil {
+		t.Fatalf("reload %T %d: %v", row, id, err)
+	}
+}

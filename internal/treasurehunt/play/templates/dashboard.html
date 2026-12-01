@@ -1,0 +1,29 @@
+{{/* The player's home: each route with how far they are on it, and the
+     fellow explorers across all of them. */}}
+{{define "up"}}{{path $ "/menu#nav-dashboard"}}{{end}}
+{{define "title"}}Dashboard{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{with .Conference}}<p class="eyebrow">{{.City}} · Two routes · Two rewards</p>{{end}}
+{{template "page-header" dict "L" $L "Title" (printf "Greetings, %s." .Greeting) "Sub" "Each route ends at its own X. One holds €3,000 in the chest. The other holds something sweet. You won't know which is which until you reach the end."}}
+{{with .Viewer}}{{if not .Team}}{{template "callout" dict "L" $L "Title" "Playing solo" "Body" "Team up to share progress and split the search."}}
+<p><a rst-btn href="{{path $ "/team/new"}}">Join crew</a></p>{{end}}{{end}}
+{{if not .Routes}}{{template "empty-state" dict "L" $L "Title" "No routes yet" "Body" "The hunts open soon. Check the leaderboard in the meantime." "ActionHref" (path $ "/leaderboard") "ActionLabel" "View leaderboard"}}{{end}}
+{{range .Routes}}
+<div rst-box-head><h2>Route {{.Numeral}} · {{if eq .State "active"}}Currently exploring{{else if eq .State "done"}}Cleared{{else}}Awaiting{{end}}</h2>{{if eq .State "active"}}{{template "badge" dict "L" $L "Label" (printf "%d%%" .Progress.Percent) "Tone" "positive"}}{{end}}</div>
+<section rst-box class="route-card route-{{.State}}">
+<h3 class="route-name">{{.Hunt.Name}}</h3>
+{{with .Hunt.Description}}<p>{{.}}</p>{{end}}
+{{template "play-route" dict "L" $L "Progress" .Progress "Started" .Adventure "Done" (eq .State "done") "Name" .Hunt.Name}}
+{{if eq .State "active"}}<a rst-btn="primary" href="{{path $ (printf "/adventures/%d" .Adventure.ID)}}">Resume</a>
+{{else if eq .State "done"}}<a rst-btn href="{{path $ (printf "/hunts/%d" .Hunt.ID)}}">Revisit</a>
+{{else}}<a rst-btn="primary" href="{{path $ (printf "/hunts/%d" .Hunt.ID)}}">Set out</a>{{end}}
+</section>
+{{end}}
+{{if .Explorers}}{{$viewer := .Viewer}}
+<div rst-box-head><h2>Fellow explorers</h2><a rst-btn="sm" href="{{path $ "/leaderboard"}}">Full leaderboard</a></div>
+<div rst-list>
+{{range $index, $entry := .Explorers}}<div rst-row><span rst-row-lead data-lead="accent" aria-hidden="true">{{add $index 1}}</span><span rst-row-main><span><bdi>{{$entry.Name}}</bdi>{{if or (and $entry.Team $viewer.Team (eq $entry.Name $viewer.Team.Name)) (and (not $entry.Team) (eq $entry.Name $viewer.User.DisplayName))}} (you){{end}}</span><small rst-row-sub>{{$entry.Solved}} clues solved{{if $entry.Completed}} · {{$entry.Completed}} finished{{end}}</small></span></div>
+{{end}}
+</div>
+{{end}}
+{{end}}

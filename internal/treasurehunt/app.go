@@ -21,19 +21,20 @@ import (
 	// Here, not in main, so the app's tests link the packs too.
 	_ "treasurehunt/gen/locales"
 	"treasurehunt/internal/treasurehunt/core"
+	"treasurehunt/internal/treasurehunt/play"
 )
 
 type App struct {
-	database   *db.DB
-	logger     *slog.Logger
-	origin     string
-	api        http.Handler
-	mcp        http.Handler
-	live       *live.Hub
-	sessions   *sessions.Sessions
-	passwords  *password.Handlers
-	game       *core.Game
-	conference core.Conference
+	database  *db.DB
+	logger    *slog.Logger
+	origin    string
+	api       http.Handler
+	mcp       http.Handler
+	live      *live.Hub
+	sessions  *sessions.Sessions
+	passwords *password.Handlers
+	game      *core.Game
+	play      *play.Deps
 }
 
 // New migrates the database and builds the app, as one router inside the
@@ -91,8 +92,8 @@ func build(
 	}
 	app := &App{database: database, logger: logger, origin: origin,
 		api: api, mcp: mcp, sessions: signins, passwords: passwords,
-		game:       core.NewGame(database.G, nil, nil),
-		conference: core.DefaultConference()}
+		game: core.NewGame(database.G, nil, nil)}
+	app.play = &play.Deps{Database: database.G, Game: app.game}
 	app.live, err = live.New(live.Config{
 		Path:   string(livePage),
 		Topics: map[string]live.Allow{},

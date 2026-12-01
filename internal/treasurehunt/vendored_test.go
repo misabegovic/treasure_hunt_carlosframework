@@ -18,7 +18,8 @@ var staticDir = "static"
 // vendoredIsMine names the vendored files this app edited or deleted on
 // purpose: this test and rastrillo doctor then leave them alone.
 var vendoredIsMine = map[string]bool{
-	// "light.js": true, // deleted for the still design
+	// Deleted for the still design: phones on the street spend less.
+	"light.js": true,
 	// "shell.js": true, "shell.css": true, // the shells with an index
 }
 

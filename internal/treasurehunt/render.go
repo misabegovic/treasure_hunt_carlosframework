@@ -2,6 +2,7 @@ package treasurehunt
 
 import (
 	"embed"
+	"fmt"
 	"html/template"
 	"maps"
 	"net/http"
@@ -54,7 +55,8 @@ func newPages() (*ui.Pages, error) {
 		Pages:  files, Locale: config, Assets: assets,
 		// Both icon seams, always: icon alone breaks cdn and js icons.
 		Funcs: template.FuncMap{"icon": icons.Icon, "iconAssets": icons.Assets,
-			"asset": assets.Path, "initial": initial, "add": add},
+			"asset": assets.Path, "initial": initial, "add": add,
+			"plural": plural, "deref": deref, "accuracy": accuracy},
 	})
 }
 
@@ -161,3 +163,28 @@ func initial(name string) string {
 }
 
 func add(left, right int) int { return left + right }
+
+// plural writes a count with its noun, as Rails' pluralize does.
+func plural(count any, one, many string) string {
+	text := fmt.Sprint(count)
+	if text == "1" {
+		return text + " " + one
+	}
+	return text + " " + many
+}
+
+// deref reads an optional number for a page.
+func deref(value *int64) int64 {
+	if value == nil {
+		return 0
+	}
+	return *value
+}
+
+// accuracy words a GPS accuracy, or says the device gave none.
+func accuracy(meters *float64) string {
+	if meters == nil {
+		return "Not reported"
+	}
+	return fmt.Sprintf("±%.2f meters", *meters)
+}

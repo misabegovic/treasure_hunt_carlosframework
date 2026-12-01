@@ -45,3 +45,30 @@ The schema is a fresh design, not data-compatible with the Rails database. It ma
 - Rails' `config/conference.yml` becomes `CONFERENCE_*` environment variables (`NAME`, `SHORT_NAME`, `CITY`, `DATES`, `THEME_COLOR`, `WEBSITE_URL`, `CONTACT_EMAIL`), read by `core.ConferenceFromEnv`, with the RubyConf Austria 2026 values as defaults, as in the Laravel port.
 - The logo (`static/logo.svg`), the treasure chest photo and the app icon are copied from the Rails app.
 - The landing page's hunt count is live (approved hunts with clues) instead of Rails' hard-coded "02", as in the Laravel port.
+
+## D-005: Player flow (2026-12-01)
+
+The game rules are Rails' and live in `core` (`checks.go`, `claims.go`, `hints.go`, `start.go`), with the same numbers: 150 m accuracy limit, 3 s between checks, 2-minute claim tokens, a 30-minute hint cooldown, a 50 m unlock radius when a location has none (and 200 m in `Location.WithinRadius`, inconsistency kept, as the Laravel port kept it), and claims shared with teammates' in-progress adventures on the same hunt. `core`'s tests port the Rails service tests.
+
+- **Forms and redirects instead of a JSON API.** Rails' Stimulus controller posted JSON; Rastrillo's pages are built from forms that work, and get richer with a script. Each action posts a form, flashes its outcome and answers 303 back to the adventure:
+  - `POST /adventures/{id}/check_location` takes `latitude`, `longitude` and `accuracy` form fields. `static/adventure.js` fills them from the device's position (high accuracy first, then a coarser fix after a timeout, with Rails' tips when the position is denied or unavailable) and then submits the form. The result is flashed as `check-<level>` (hot, warm, closer, cold) and drawn in the clue's box in that tone.
+  - A check inside the radius stores the claim token, as in Rails, and the page then shows a **Claim the clue** form carrying it while it is valid. The token is still single-use, expires after two minutes and is checked again inside the claim's transaction.
+  - `POST /adventures/{id}/claim_clue`, `POST /adventures/{id}/increment_hint_usage`, and refusals (a weak GPS fix, checking too often, a missing, forged or expired token, the hint cooldown) come back as an alert on the adventure page with Rails' messages. The cooldown alert adds the minutes left.
+  - The URLs and status codes of the JSON endpoints are gone with the JSON (400/401/403/429). The paths themselves are Rails'.
+- **New confirmations.** Rails confirmed abandon and force claim in modals; Rastrillo gives every destructive action a page of its own: `GET /adventures/{id}/abandon` and `GET /adventures/{id}/force_claim`, each posting to the same path. Abandon is `POST` (Rails: `DELETE`).
+- **New success notices**, since the page now reloads where Rails' script refreshed it silently: "Clue solved! On to the next one.", "Route cleared! Every clue is solved.", "Hint revealed." and "All hints have been revealed".
+- **The hint countdown** is drawn by the server ("Next hint at 10:42") with the button disabled; `adventure.js` turns it into a live "Next hint in 29m 59s" and enables the button at zero.
+- **Revealed hints are shown per clue.** Rails kept one list of revealed hints per adventure and showed all of them under the current clue, so hints from solved clues piled up under the next riddle. The list is still one column; the page shows only the current clue's.
+- **Not found answers 404.** A draft or archived hunt's brief is a 404 instead of Rails' redirect home with "Hunt not found or not available.", as in the Laravel port. Another player's adventure is a 404, as Rails' scoped find was; admins may open any. A player asking to force claim gets the 403 page (Rails: a 401 JSON error).
+- **The landing page lists playable hunts** (approved, with clues), the same list the dashboard and leaderboard use. Rails listed every approved hunt there, clue-less ones included.
+- **`/home`** still redirects to `/`, as Rails' legacy route did.
+- **Fun facts** open with a `<details>` element instead of the Stimulus toggle.
+- **The route bar** is drawn in steps of ten percent: the CSP drops `style` attributes, so the fill's width is a class (`done-40`) rather than Rails' inline `--p: 37%`.
+- **The still design.** Fiesta's `light.js` (shadows that follow the hour and a sheen under the pointer) is deleted to keep phones' first load small. The dashboard, a hunt's brief and the adventure page carry recorded weights in `.rastrillo/budgets.txt`: each shows more components than the 16 kB first-load budget of a topbar page allows.
+
+## D-006: Example data and admin accounts (2026-12-01)
+
+- **The RubyConf Austria example** is `examples/rubyconf_austria/hunts.json`, the export of the Rails seeds that the Laravel port made, used unchanged. `core.SeedHunts` loads it idempotently: hunts by name, locations by name and city, clues by hunt and location, in file order, which is play order.
+- **Console commands in the server binary**, so they run wherever the binary does, `carlos run` included:
+  - `treasurehunt seed rubyconf-austria [-db path]` (Rails: `bin/rails runner examples/rubyconf-austria/seeds.rb`)
+  - `treasurehunt admin [-db path] <email>` makes an account an admin, creating it with `ADMIN_PASSWORD` or a generated password it prints once. Rails' `db/seeds.rb` created `admin@treasurehunt.io` with a default password of `admin123456`; there is no default password here.
