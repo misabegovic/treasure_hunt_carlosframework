@@ -1,0 +1,12 @@
+{{/* Every hunt, newest first. */}}
+{{define "up"}}{{path $ "/admin"}}{{end}}
+{{define "upLabel"}}Admin{{end}}
+{{define "title"}}Hunts{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "page-header" dict "L" $L "Title" "Hunts" "ActionHref" (path $ "/admin/hunts/new") "ActionLabel" "New hunt" "ActionIcon" "plus"}}
+{{template "admin-tabs" dict "Page" $ "Current" "hunts"}}
+{{if .Hunts}}<div rst-list>
+{{range .Hunts}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/admin/hunts/%d" .ID)) "Main" .Name "Sub" (printf "%s · %s · %s" .HuntType.Label .Difficulty.Label (upper .Language)) "StatusLabel" .Status.Label "StatusTone" (statusTone .Status) "Menu" (list (dict "Label" "Edit" "Href" (path $ (printf "/admin/hunts/%d/edit" .ID))) (dict "Label" "Clues" "Href" (path $ (printf "/admin/clues?hunt_id=%d" .ID))) (dict "Label" "Delete…" "Href" (path $ (printf "/admin/hunts/%d/delete" .ID)) "Danger" true))}}{{end}}
+</div>
+{{else}}{{template "empty-state" dict "L" $L "Title" "No hunts found." "Body" "A hunt is a route of clues; players see the approved ones." "ActionHref" (path $ "/admin/hunts/new") "ActionLabel" "Create your first hunt"}}{{end}}
+{{end}}

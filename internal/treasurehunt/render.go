@@ -51,18 +51,25 @@ func newPages() (*ui.Pages, error) {
 					feature.prefix) + ".html"}
 		}
 	}
+	funcs := template.FuncMap{"icon": icons.Icon,
+		"iconAssets": icons.Assets, "asset": assets.Path}
+	maps.Copy(funcs, pageFuncs)
+	maps.Copy(funcs, adminFuncs)
 	return ui.NewPages(ui.PagesConfig{
 		App: appFS, Layout: "templates/layout.html",
 		Shared: []string{"templates/shared.html"},
 		Pages:  files, Locale: config, Assets: assets,
 		// Both icon seams, always: icon alone breaks cdn and js icons.
-		Funcs: template.FuncMap{"icon": icons.Icon, "iconAssets": icons.Assets,
-			"asset": assets.Path, "initial": initial, "add": add,
-			"plural": plural, "deref": deref, "accuracy": accuracy,
-			"numeral": core.Numeral, "medal": medal, "ordinal": ordinal,
-			"percent": percent},
+		Funcs: funcs,
 	})
 }
+
+// pageFuncs word the game's values for its pages.
+var pageFuncs = template.FuncMap{"initial": initial, "add": add,
+	"plural": plural, "deref": deref, "accuracy": accuracy,
+	"numeral": core.Numeral, "medal": medal, "ordinal": ordinal,
+	"percent": percent, "difficulties": core.DifficultyChoices,
+	"huntStatuses": core.HuntStatusChoices, "huntTypes": core.HuntTypeChoices}
 
 // contextFor is each request's Ctx. Its Render draws through the request
 // it was built for, so a page has that request's language and base path.

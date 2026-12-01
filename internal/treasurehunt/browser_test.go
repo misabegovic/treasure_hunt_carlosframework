@@ -33,7 +33,8 @@ func TestBrowserWalk(t *testing.T) {
 		t.Cleanup(func() { database.Close() })
 		group := &background.Group{}
 		t.Cleanup(group.Stop)
-		mux, _, err := treasurehunt.New(database, origin, group, logger)
+		mux, _, err := treasurehunt.New(database, origin, group,
+			photoStore(t), logger)
 		if err != nil {
 			t.Fatalf("New: %v", err)
 		}

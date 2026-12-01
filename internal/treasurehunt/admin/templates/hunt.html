@@ -1,0 +1,40 @@
+{{/* One hunt: its facts, its clues in play order, and its treasure. */}}
+{{define "up"}}{{path $ "/admin/hunts"}}{{end}}
+{{define "upLabel"}}Hunts{{end}}
+{{define "title"}}{{.Hunt.Name}}{{end}}
+{{define "content"}}{{$L := localizer $}}{{$hunt := .Hunt}}
+{{template "back-nav" dict "L" $L "Href" (path $ "/admin/hunts") "Label" "Back to hunts"}}
+{{template "page-header" dict "L" $L "Title" $hunt.Name "ActionHref" (path $ (printf "/admin/hunts/%d/edit" $hunt.ID)) "ActionLabel" "Edit"}}
+<p>{{template "status-pill" dict "L" $L "Label" $hunt.Status.Label "Tone" (statusTone $hunt.Status)}}</p>
+<div rst-box-head><h2>Basic information</h2></div>
+<section rst-box>
+{{template "detail-list" dict "L" $L "Items" (list
+  (dict "Label" "Hunt type" "Value" $hunt.HuntType.Label)
+  (dict "Label" "Difficulty" "Value" $hunt.Difficulty.Label)
+  (dict "Label" "Language" "Value" (upper $hunt.Language))
+  (dict "Label" "Estimated duration" "Value" (minutes $hunt.EstimatedDurationMin))
+  (dict "Label" "Tags" "Value" (tagList $hunt.Tags))
+  (dict "Label" "Description" "Value" (or $hunt.Description "No description"))
+  (dict "Label" "Completion message" "Value" (or $hunt.CompletionMessage "No custom message (default will be shown)")))}}
+</section>
+<div rst-box-head><h2>Clues ({{len $hunt.Clues}})</h2><a rst-btn="sm" href="{{path $ (printf "/admin/clues/new?hunt_id=%d" $hunt.ID)}}">Add clue</a></div>
+{{if $hunt.Clues}}<div rst-list>
+{{range $index, $clue := $hunt.Clues}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/admin/clues/%d" $clue.ID)) "Main" (printf "%d. %s" (add $index 1) $clue.Location.Name) "Sub" (truncate $clue.Text 100) "Lead" "neutral" "LeadInitial" (printf "%d" (add $index 1))}}{{end}}
+</div>
+{{else}}<section rst-box><p>No clues yet: players cannot start this hunt until it has one. <a href="{{path $ (printf "/admin/clues/new?hunt_id=%d" $hunt.ID)}}">Add clues to link locations</a>.</p></section>{{end}}
+<div rst-box-head><h2>Endgame / Treasure</h2><a rst-btn="sm" href="{{path $ (printf "/admin/hunts/%d/treasure_image" $hunt.ID)}}">{{if $hunt.TreasureImageKey}}Replace photo{{else}}Add photo{{end}}</a></div>
+<section rst-box>
+{{if $hunt.HasTreasure}}
+{{template "detail-list" dict "L" $L "Items" (list
+  (dict "Label" "Location" "Value" $hunt.TreasureLocation)
+  (dict "Label" "Access code" "Value" (or $hunt.TreasureAccessCode "—") "Mono" true)
+  (dict "Label" "Hint" "Value" (or $hunt.TreasureHint "—"))
+  (dict "Label" "Status" "Value" (treasureStatus $hunt.Hunt)))}}
+{{if $hunt.TreasureClaimed}}<form method="post" action="{{path $ (printf "/admin/hunts/%d/treasure_available" $hunt.ID)}}"><button rst-btn type="submit">Mark as available</button></form>
+{{else}}<form method="post" action="{{path $ (printf "/admin/hunts/%d/treasure_claim" $hunt.ID)}}"><button rst-btn type="submit">Mark as claimed</button></form>{{end}}
+{{else}}<p>No treasure: this hunt ends without one. Edit the hunt to hide one.</p>{{end}}
+{{if $hunt.TreasureImageKey}}<figure><img class="treasure-photo" src="{{path $ (printf "/hunts/%d/treasure_image" $hunt.ID)}}" alt="Current treasure photo"></figure>{{end}}
+</section>
+<p class="foot-line">Created {{date $L $hunt.CreatedAt "stamp"}} · last updated {{date $L $hunt.UpdatedAt "stamp"}}</p>
+<p><a rst-btn="danger" href="{{path $ (printf "/admin/hunts/%d/delete" $hunt.ID)}}">Delete…</a></p>
+{{end}}

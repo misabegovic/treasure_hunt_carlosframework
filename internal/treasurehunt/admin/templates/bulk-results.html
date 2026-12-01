@@ -1,0 +1,21 @@
+{{/* A bulk import's outcome, the one time its passwords are shown. */}}
+{{define "up"}}{{path $ "/admin/attendees"}}{{end}}
+{{define "upLabel"}}Attendees{{end}}
+{{define "title"}}Import results{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "page-header" dict "L" $L "Title" "Import results"}}
+{{if .Created}}
+<div rst-box-head><h2>Created ({{len .Created}})</h2></div>
+{{template "callout" dict "L" $L "Title" "Copy the passwords now" "Body" "They cannot be retrieved later." "Tone" "warning"}}
+<div class="table-scroll"><table class="results"><thead><tr><th scope="col">Email</th><th scope="col">Password</th></tr></thead><tbody>
+{{range .Created}}<tr><td><bdi>{{.Email}}</bdi></td><td class="rst-mono">{{.Password}}</td></tr>{{end}}
+</tbody></table></div>
+{{end}}
+{{if .Refused}}
+<div rst-box-head><h2>Errors ({{len .Refused}})</h2></div>
+<div rst-list>
+{{range .Refused}}<div rst-row><span rst-row-main><span><bdi>{{.Email}}</bdi></span><small rst-row-sub>{{.Problem}}</small></span></div>{{end}}
+</div>
+{{end}}
+<p class="actions"><a rst-btn href="{{path $ "/admin/attendees"}}">View all attendees</a> <a rst-btn href="{{path $ "/admin/attendees/bulk_new"}}">Import more</a></p>
+{{end}}

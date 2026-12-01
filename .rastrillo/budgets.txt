@@ -14,3 +14,8 @@ weight GET /dashboard         20200  each route's card, progress bar, badge and 
 weight GET /hunts/{id}        21400  the brief's stat band, route, past attempts list and its page strip
 weight GET /adventures/{id}   20600  the game screen: clue, check and claim forms, hints, solved list, admin details
 weight GET /team              18900  the invite code with its Copy button, the members and each hunt's meter
+weight GET /admin/hunts       17700  admin list: the section tabs over rows that each carry a row menu
+weight GET /admin/locations   17700  admin list: the section tabs over rows that each carry a row menu
+weight GET /admin/clues       17700  admin list: the section tabs over rows that each carry a row menu
+weight GET /admin/teams       17700  admin list: the section tabs over rows with their status markers
+weight GET /admin/hunts/{id}  18000  a hunt's facts, its clues in order, its treasure and its status pill

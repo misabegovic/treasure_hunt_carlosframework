@@ -4,11 +4,13 @@ package main
 import (
 	"log/slog"
 	"os"
+	"path/filepath"
 	"time"
 
 	"amadan.net/rastrillo/rastrillo"
 	"amadan.net/rastrillo/rastrillo/background"
 	"amadan.net/rastrillo/rastrillo/basepath"
+	"amadan.net/rastrillo/rastrillo/blobs"
 	"amadan.net/rastrillo/rastrillo/db"
 
 	genlocales "treasurehunt/gen/locales"
@@ -42,8 +44,10 @@ func main() {
 	if options.BasePath.Enabled() {
 		logger.Info("base path", "path", "/"+options.BasePath.Slug)
 	}
+	photos, err := photoStore(options.DBPath)
+	exitOnError(logger, "photo store", err)
 	group := &background.Group{}
-	mux, hub, err := treasurehunt.New(database, origin, group, logger)
+	mux, hub, err := treasurehunt.New(database, origin, group, photos, logger)
 	exitOnError(logger, "build app", err)
 	treasurehunt.Configure(&options, mux, hub, started)
 	// Serve's shutdown stops the group's loops.
@@ -51,6 +55,17 @@ func main() {
 	// The app opened the database itself: Serve must not open another.
 	options.DBPath = ""
 	exitOnError(logger, "serve", rastrillo.Serve(options))
+}
+
+// photoStore is the platform's bucket when CARLOS delivers one, and a
+// directory beside the database otherwise: an instance's disk does not
+// outlive it, so production photos belong in the bucket.
+func photoStore(databasePath string) (blobs.Store, error) {
+	bucket, err := blobs.S3FromEnv()
+	if err != nil || bucket != nil {
+		return bucket, err
+	}
+	return blobs.Dir(filepath.Join(filepath.Dir(databasePath), "blobs"))
 }
 
 func exitOnError(logger *slog.Logger, step string, err error) {

@@ -1,0 +1,30 @@
+{{/* New and edit hunt, one form: ID is 0 for a new hunt. */}}
+{{define "up"}}{{path $ "/admin/hunts"}}{{end}}
+{{define "upLabel"}}Hunts{{end}}
+{{define "title"}}{{if .ID}}Edit hunt{{else}}New hunt{{end}}{{end}}
+{{define "content"}}{{$L := localizer $}}{{$form := .Form}}{{$errors := or .Errors (dict)}}
+{{template "page-header" dict "L" $L "Title" (or (and .ID "Edit hunt") "New hunt")}}
+{{template "admin-errors" dict "Page" $ "Errors" .Errors}}
+<section rst-box>
+<form rst-form method="post" action="{{if .ID}}{{path $ (printf "/admin/hunts/%d" .ID)}}{{else}}{{path $ "/admin/hunts"}}{{end}}">
+{{template "field-text" dict "L" $L "Name" "name" "Label" "Name" "Value" (index $form "name") "Error" (index $errors "name") "Required" true}}
+{{template "field-textarea" dict "L" $L "Name" "description" "Label" "Description" "Value" (index $form "description") "Rows" 4}}
+<div rst-field-row>
+{{template "field-select" dict "L" $L "ID" "status" "Name" "status" "Label" "Status" "Options" (huntStatuses (index $form "status")) "Error" (index $errors "status") "Required" true}}
+{{template "field-select" dict "L" $L "ID" "difficulty" "Name" "difficulty" "Label" "Difficulty" "Options" (difficulties (index $form "difficulty")) "Error" (index $errors "difficulty") "Required" true}}
+</div>
+<div rst-field-row>
+{{template "field-select" dict "L" $L "ID" "hunt_type" "Name" "hunt_type" "Label" "Hunt type" "Options" (huntTypes (index $form "hunt_type")) "Error" (index $errors "hunt_type") "Required" true}}
+{{template "field-text" dict "L" $L "Name" "language" "Label" "Language" "Value" (index $form "language") "Error" (index $errors "language") "Hint" "ISO 639-1 code, e.g. en" "Required" true}}
+</div>
+{{template "field-text" dict "L" $L "Name" "estimated_duration_min" "Label" "Estimated duration (minutes)" "Value" (index $form "estimated_duration_min") "Error" (index $errors "estimated_duration_min")}}
+{{template "field-text" dict "L" $L "Name" "tags" "Label" "Tags" "Value" (index $form "tags") "Hint" "comma-separated, e.g. outdoor, adventure"}}
+{{template "field-textarea" dict "L" $L "Name" "completion_message" "Label" "Completion message" "Value" (index $form "completion_message") "Rows" 4 "Hint" "shown when players finish; blank for the default"}}
+<h3>Endgame / Treasure</h3>
+{{template "field-textarea" dict "L" $L "Name" "treasure_location" "Label" "Treasure location" "Value" (index $form "treasure_location") "Rows" 3 "Hint" "address or where the box is hidden"}}
+{{template "field-text" dict "L" $L "Name" "treasure_access_code" "Label" "Access code / combination" "Value" (index $form "treasure_access_code")}}
+{{template "field-textarea" dict "L" $L "Name" "treasure_hint" "Label" "Additional hint" "Value" (index $form "treasure_hint") "Rows" 2}}
+{{template "form-foot" dict "L" $L "Submit" (or (and .ID "Update hunt") "Create hunt") "CancelHref" (or (and .ID (path $ (printf "/admin/hunts/%d" .ID))) (path $ "/admin/hunts")) "CancelLabel" "Cancel"}}
+</form>
+</section>
+{{end}}

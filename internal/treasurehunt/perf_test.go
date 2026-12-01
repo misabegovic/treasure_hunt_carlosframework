@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -16,6 +17,7 @@ import (
 
 	"amadan.net/rastrillo/rastrillo"
 	"amadan.net/rastrillo/rastrillo/background"
+	"amadan.net/rastrillo/rastrillo/blobs"
 	"amadan.net/rastrillo/rastrillo/db"
 	"amadan.net/rastrillo/rastrillo/password"
 	"amadan.net/rastrillo/rastrillo/perf/perftest"
@@ -41,12 +43,14 @@ func TestPerfScreens(t *testing.T) {
 	}
 	defer database.Close()
 	group := &background.Group{}
+	photos := photoStore(t)
 	router, hub, err := treasurehunt.Router(
-		database, testOrigin, group, logger)
+		database, testOrigin, group, photos, logger)
 	if err != nil {
 		t.Fatal(err)
 	}
 	seedPerf(t, database.G)
+	seedPhoto(t, database.G, photos)
 	mux := http.NewServeMux()
 	mux.Handle("/", router)
 	options := servingOptions(logger)
@@ -68,10 +72,23 @@ func TestPerfScreens(t *testing.T) {
 
 // perfPaths gives each route with a parameter the row seedPerf made.
 var perfPaths = map[string]string{
-	"/hunts/{id}":                  "/hunts/1",
-	"/adventures/{id}":             "/adventures/1",
-	"/adventures/{id}/abandon":     "/adventures/1/abandon",
-	"/adventures/{id}/force_claim": "/adventures/1/force_claim",
+	"/hunts/{id}":                      "/hunts/1",
+	"/adventures/{id}":                 "/adventures/1",
+	"/adventures/{id}/abandon":         "/adventures/1/abandon",
+	"/adventures/{id}/force_claim":     "/adventures/1/force_claim",
+	"/hunts/{id}/treasure_image":       "/hunts/1/treasure_image",
+	"/admin/hunts/{id}":                "/admin/hunts/1",
+	"/admin/hunts/{id}/edit":           "/admin/hunts/1/edit",
+	"/admin/hunts/{id}/delete":         "/admin/hunts/1/delete",
+	"/admin/hunts/{id}/treasure_image": "/admin/hunts/1/treasure_image",
+	"/admin/locations/{id}":            "/admin/locations/1",
+	"/admin/locations/{id}/edit":       "/admin/locations/1/edit",
+	"/admin/locations/{id}/delete":     "/admin/locations/1/delete",
+	"/admin/clues/{id}":                "/admin/clues/1",
+	"/admin/clues/{id}/edit":           "/admin/clues/1/edit",
+	"/admin/clues/{id}/delete":         "/admin/clues/1/delete",
+	"/admin/attendees/{id}/delete":     "/admin/attendees/2/delete",
+	"/admin/teams/{id}":                "/admin/teams/1",
 }
 
 // perfExpect is what a signed-in admin gets where it is not a page.
@@ -117,6 +134,21 @@ func seedPerf(t *testing.T, database *gorm.DB) {
 				t.Fatal(err)
 			}
 		}
+	}
+}
+
+// seedPhoto gives the first hunt a treasure photo to serve.
+func seedPhoto(t *testing.T, database *gorm.DB, photos blobs.Store) {
+	ref, err := photos.Put(t.Context(), strings.NewReader("png bytes"),
+		"image/png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = database.Model(&core.Hunt{ID: 1}).Updates(map[string]any{
+		"treasure_image_key": ref.Hash, "treasure_image_type": "image/png"}).
+		Error
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -183,7 +215,13 @@ func boot(path string) (http.Handler, func(), error) {
 		return nil, nil, err
 	}
 	group := &background.Group{}
-	mux, hub, err := treasurehunt.New(database, testOrigin, group, logger)
+	photos, err := blobs.Dir(filepath.Join(filepath.Dir(path), "blobs"))
+	if err != nil {
+		database.Close()
+		return nil, nil, err
+	}
+	mux, hub, err := treasurehunt.New(database, testOrigin, group, photos,
+		logger)
 	if err != nil {
 		database.Close()
 		return nil, nil, err

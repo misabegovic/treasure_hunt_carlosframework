@@ -1,0 +1,26 @@
+{{/* The admin area's home: the platform in numbers, and the players
+     flagged for a look. */}}
+{{define "up"}}{{path $ "/menu#nav-admin"}}{{end}}
+{{define "title"}}Admin{{end}}
+{{define "content"}}{{$L := localizer $}}{{$counts := .Counts}}
+{{template "page-header" dict "L" $L "Title" "Dashboard" "ActionHref" (path $ "/admin/hunts/new") "ActionLabel" "New hunt" "ActionIcon" "plus"}}
+{{template "admin-tabs" dict "Page" $ "Current" "dashboard"}}
+<div rst-stats>
+{{template "stat" dict "L" $L "Label" "Users" "Value" $counts.Users "Lead" true "Note" (printf "%d admins" $counts.Admins)}}
+{{template "stat" dict "L" $L "Label" "Hunts" "Value" $counts.Hunts "Note" (printf "%d draft · %d approved · %d archived" $counts.Draft $counts.Approved $counts.Archived)}}
+{{template "stat" dict "L" $L "Label" "Locations" "Value" $counts.Locations "Note" (plural $counts.LocationTags "tag" "tags")}}
+{{template "stat" dict "L" $L "Label" "Clues" "Value" $counts.Clues}}
+{{template "stat" dict "L" $L "Label" "Adventures" "Value" $counts.Adventures "Note" (printf "%d in progress · %d completed" $counts.InProgress $counts.CompletedRuns)}}
+</div>
+{{if .Flagged}}
+<div rst-box-head><h2>Flagged users ({{len .Flagged}})</h2></div>
+<div rst-list>
+{{range .Flagged}}<div rst-row><span rst-row-main><span><bdi>{{.DisplayName}}</bdi> <small>{{.Email}}</small></span><small rst-row-sub>{{.FlagReason}} · flagged <time datetime="{{.FlaggedAt.UTC.Format "2006-01-02T15:04:05Z07:00"}}">{{date $L .FlaggedAt "stamp"}}</time></small></span><form method="post" action="{{path $ (printf "/admin/attendees/%d/unflag" .ID)}}"><button rst-btn="sm" type="submit">Unflag</button></form></div>
+{{end}}
+</div>
+{{end}}
+<div rst-box-head><h2>Quick actions</h2></div>
+<section rst-box>
+<p class="actions"><a rst-btn href="{{path $ "/admin/locations/new"}}">Create new location</a> <a rst-btn href="{{path $ "/admin/hunts/new"}}">Create new hunt</a> <a rst-btn href="{{path $ "/admin/clues/new"}}">Create new clue</a></p>
+</section>
+{{end}}

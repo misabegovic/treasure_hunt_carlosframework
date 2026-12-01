@@ -11,6 +11,7 @@ import (
 	"amadan.net/rastrillo/rastrillo"
 	"amadan.net/rastrillo/rastrillo/action"
 	"amadan.net/rastrillo/rastrillo/background"
+	"amadan.net/rastrillo/rastrillo/blobs"
 	"amadan.net/rastrillo/rastrillo/db"
 	"amadan.net/rastrillo/rastrillo/live"
 	"amadan.net/rastrillo/rastrillo/migrate"
@@ -20,6 +21,7 @@ import (
 
 	// Here, not in main, so the app's tests link the packs too.
 	_ "treasurehunt/gen/locales"
+	"treasurehunt/internal/treasurehunt/admin"
 	"treasurehunt/internal/treasurehunt/board"
 	"treasurehunt/internal/treasurehunt/core"
 	"treasurehunt/internal/treasurehunt/play"
@@ -39,15 +41,16 @@ type App struct {
 	play      *play.Deps
 	teams     *teams.Deps
 	board     *board.Deps
+	admin     *admin.Deps
 }
 
 // New migrates the database and builds the app, as one router inside the
 // ServeMux that rastrillo.Options.Mux takes.
 func New(
 	database *db.DB, origin string, group *background.Group,
-	logger *slog.Logger,
+	photos blobs.Store, logger *slog.Logger,
 ) (*http.ServeMux, *live.Hub, error) {
-	router, hub, err := Router(database, origin, group, logger)
+	router, hub, err := Router(database, origin, group, photos, logger)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -59,7 +62,7 @@ func New(
 // Router is New's router, apart so that the perf test can walk it.
 func Router(
 	database *db.DB, origin string, group *background.Group,
-	logger *slog.Logger,
+	photos blobs.Store, logger *slog.Logger,
 ) (chi.Router, *live.Hub, error) {
 	if pagesErr != nil {
 		return nil, nil, pagesErr
@@ -72,6 +75,11 @@ func Router(
 	logger.Info("migrate", "applied", migrated.Applied,
 		"skipped", migrated.Skipped, "adopted", migrated.Adopted)
 	app, err := build(database, origin, group, logger)
+	if err != nil {
+		return nil, nil, err
+	}
+	app.admin = &admin.Deps{Database: database.G, Photos: photos,
+		Notify: app.live.Notify}
 	if err != nil {
 		return nil, nil, err
 	}

@@ -6,6 +6,7 @@ import (
 	"amadan.net/rastrillo/rastrillo/action"
 	"amadan.net/rastrillo/rastrillo/csrf"
 
+	"treasurehunt/internal/treasurehunt/admin"
 	"treasurehunt/internal/treasurehunt/board"
 	"treasurehunt/internal/treasurehunt/core"
 	"treasurehunt/internal/treasurehunt/play"
@@ -38,5 +39,7 @@ func Routes(routes *action.Routes, app *App) {
 		play.Mount(guarded, app.play, app.sessions.Require)
 		teams.Mount(guarded, app.teams, app.sessions.Require)
 		board.Mount(guarded, app.board)
+		admin.Mount(guarded, app.admin, admin.Guards{
+			Session: app.sessions.Require, Admin: requireAdmin})
 	})
 }

@@ -1,0 +1,17 @@
+{{/* One team: its members and its progress per hunt. */}}
+{{define "up"}}{{path $ "/admin/teams"}}{{end}}
+{{define "upLabel"}}Teams{{end}}
+{{define "title"}}{{.Team.Name}}{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "back-nav" dict "L" $L "Href" (path $ "/admin/teams") "Label" "Back to teams"}}
+{{template "page-header" dict "L" $L "Title" .Team.Name "Sub" (printf "Invite code %s · created %s" .Team.InviteCode (date $L .Team.CreatedAt "stamp"))}}
+<div rst-box-head><h2>Members ({{len .Members}})</h2></div>
+<div rst-list>
+{{range .Members}}<div rst-row><span rst-row-main><span><bdi>{{.Email}}</bdi></span>{{if .FirstName}}<small rst-row-sub><bdi>{{.DisplayName}}</bdi></small>{{end}}</span></div>{{end}}
+</div>
+<div rst-box-head><h2>Hunt progress</h2></div>
+{{if .Progress}}<div rst-list>
+{{range .Progress}}<div rst-row><span rst-row-main><span><bdi>{{.Hunt.Name}}</bdi>{{if .Completed}} {{template "badge" dict "L" $L "Label" "Completed" "Tone" "positive"}}{{end}}</span><span class="board-meter">{{template "meter" dict "L" $L "Percent" (percent .Solved .Total) "Text" (printf "%d/%d" .Solved .Total)}}</span></span></div>{{end}}
+</div>
+{{else}}<section rst-box><p>No hunts started yet.</p></section>{{end}}
+{{end}}

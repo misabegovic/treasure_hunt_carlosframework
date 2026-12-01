@@ -1,0 +1,13 @@
+{{/* Importing many attendees at once. */}}
+{{define "up"}}{{path $ "/admin/attendees"}}{{end}}
+{{define "upLabel"}}Attendees{{end}}
+{{define "title"}}Bulk import attendees{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "page-header" dict "L" $L "Title" "Bulk import attendees" "Sub" "Enter email addresses, one per line. A random password will be generated for each."}}
+<section rst-box>
+<form rst-form method="post" action="{{path $ "/admin/attendees/bulk_create"}}">
+{{template "field-textarea" dict "L" $L "Name" "emails" "Label" "Email addresses" "Rows" 12 "Required" true "Hint" "separate by newlines, commas or semicolons; duplicates are removed"}}
+{{template "form-foot" dict "L" $L "Submit" "Import attendees" "CancelHref" (path $ "/admin/attendees") "CancelLabel" "Cancel"}}
+</form>
+</section>
+{{end}}

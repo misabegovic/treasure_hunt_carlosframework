@@ -40,3 +40,18 @@
 <span class="route-x" aria-hidden="true">✕</span>
 </div>
 <p class="route-legend"><span>Start</span><span>{{if .Started}}{{.Progress.Solved}} of {{end}}{{plural .Progress.Total "clue" "clues"}}</span><span>{{if opt . "Done"}}Reached X{{else}}X · ?{{end}}</span></p>{{end}}
+
+{{/* admin-tabs — the admin area's sections as a segmented strip of
+     links under each admin page's header. Current is the section's
+     name. */}}
+{{define "admin-tabs"}}{{$L := localizer .Page}}{{$page := .Page}}{{$current := .Current}}{{template "seg-tabs" dict "L" $L "Label" "Admin sections" "Items" (list
+  (dict "Label" "Dashboard" "Href" (path $page "/admin") "Current" (eq $current "dashboard"))
+  (dict "Label" "Locations" "Href" (path $page "/admin/locations") "Current" (eq $current "locations"))
+  (dict "Label" "Hunts" "Href" (path $page "/admin/hunts") "Current" (eq $current "hunts"))
+  (dict "Label" "Clues" "Href" (path $page "/admin/clues") "Current" (eq $current "clues"))
+  (dict "Label" "Attendees" "Href" (path $page "/admin/attendees") "Current" (eq $current "attendees"))
+  (dict "Label" "Teams" "Href" (path $page "/admin/teams") "Current" (eq $current "teams")))}}{{end}}
+
+{{/* admin-errors — a form's problems as one alert above the fields, as
+     Rails listed them, for an admin to read before scrolling. */}}
+{{define "admin-errors"}}{{with .Errors}}{{$L := localizer $.Page}}<div rst-callout rst-tone="negative" role="alert"><span rst-callout-ic aria-hidden="true">{{icon "x-circle"}}</span><div rst-callout-body><strong>Please fix the following errors:</strong><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></div></div>{{end}}{{end}}

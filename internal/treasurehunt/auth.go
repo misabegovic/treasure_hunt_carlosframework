@@ -167,3 +167,17 @@ func (app *App) viewer(next http.Handler) http.Handler {
 		next.ServeHTTP(response, request)
 	})
 }
+
+// requireAdmin keeps the admin area to admins.
+func requireAdmin(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(
+		response http.ResponseWriter, request *http.Request,
+	) {
+		viewer, _ := core.ViewerFrom(request.Context())
+		if !viewer.User.Admin {
+			ErrorPage(response, request, http.StatusForbidden, "")
+			return
+		}
+		next.ServeHTTP(response, request)
+	})
+}

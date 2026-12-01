@@ -1,0 +1,27 @@
+{{/* One location's facts. */}}
+{{define "up"}}{{path $ "/admin/locations"}}{{end}}
+{{define "upLabel"}}Locations{{end}}
+{{define "title"}}{{.Location.Name}}{{end}}
+{{define "content"}}{{$L := localizer $}}{{$location := .Location}}
+{{template "back-nav" dict "L" $L "Href" (path $ "/admin/locations") "Label" "Back to locations"}}
+{{template "page-header" dict "L" $L "Title" $location.Name "ActionHref" (path $ (printf "/admin/locations/%d/edit" $location.ID)) "ActionLabel" "Edit"}}
+<div rst-box-head><h2>Basic information</h2></div>
+<section rst-box>
+{{template "detail-list" dict "L" $L "Items" (list
+  (dict "Label" "City" "Value" $location.City)
+  (dict "Label" "Country" "Value" $location.Country)
+  (dict "Label" "Coordinates" "Value" (printf "%v, %v" $location.Lat $location.Long) "Mono" true)
+  (dict "Label" "Description" "Value" (or $location.Description "No description")))}}
+<p><a href="{{mapsURL $location.Lat $location.Long}}" rel="noopener" target="_blank">View on Google Maps</a></p>
+</section>
+<div rst-box-head><h2>Treasure hunt details</h2></div>
+<section rst-box>
+{{template "detail-list" dict "L" $L "Items" (list
+  (dict "Label" "Difficulty" "Value" $location.Difficulty.Label)
+  (dict "Label" "Unlock radius" "Value" (radiusLong $location.UnlockRadius))
+  (dict "Label" "Tags" "Value" (tagList $location.Tags)))}}
+</section>
+{{with $location.Reasoning}}<div rst-box-head><h2>Reasoning</h2></div><section rst-box><p>{{.}}</p></section>{{end}}
+<p class="foot-line">Created {{date $L $location.CreatedAt "stamp"}} · last updated {{date $L $location.UpdatedAt "stamp"}}</p>
+<p><a rst-btn="danger" href="{{path $ (printf "/admin/locations/%d/delete" $location.ID)}}">Delete…</a></p>
+{{end}}

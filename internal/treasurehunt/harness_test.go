@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -17,11 +18,13 @@ import (
 	"gorm.io/gorm"
 
 	"amadan.net/rastrillo/rastrillo/background"
+	"amadan.net/rastrillo/rastrillo/blobs"
 	"amadan.net/rastrillo/rastrillo/budget"
 	"amadan.net/rastrillo/rastrillo/db"
 	"amadan.net/rastrillo/rastrillo/dbtest"
 	"amadan.net/rastrillo/rastrillo/password"
 	"amadan.net/rastrillo/rastrillo/pow/powtest"
+	"amadan.net/rastrillo/rastrillo/sessions"
 
 	"treasurehunt/internal/treasurehunt"
 	"treasurehunt/internal/treasurehunt/core"
@@ -49,6 +52,7 @@ func TestMain(suite *testing.M) {
 type testApp struct {
 	handler  http.Handler
 	database *gorm.DB
+	sessions *sessions.Sessions
 }
 
 func newApp(t *testing.T) *testApp {
@@ -61,11 +65,17 @@ func newApp(t *testing.T) *testApp {
 	t.Cleanup(func() { database.Close() })
 	group := &background.Group{}
 	t.Cleanup(group.Stop)
-	mux, _, err := treasurehunt.New(database, testOrigin, group, logger)
+	mux, _, err := treasurehunt.New(database, testOrigin, group,
+		photoStore(t), logger)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
-	return &testApp{handler: mux, database: database.G}
+	signins, err := sessions.New(sessions.Config{DB: database.Writer(),
+		Origin: testOrigin})
+	if err != nil {
+		t.Fatalf("sessions.New: %v", err)
+	}
+	return &testApp{handler: mux, database: database.G, sessions: signins}
 }
 
 func (app *testApp) get(
@@ -128,9 +138,28 @@ func (app *testApp) create(t *testing.T, row any) {
 	}
 }
 
-// signIn signs a player in through the real form, proof of work and all,
-// and returns the session cookie.
+// signIn mints a session for a player, as the password plugin does
+// once the form checks out, and returns its cookie. signin_test.go
+// drives the real form, whose proof of work waits half a second.
 func (app *testApp) signIn(t *testing.T, email string) *http.Cookie {
+	t.Helper()
+	var user core.User
+	err := app.database.Where("email = ?", email).First(&user).Error
+	if err != nil {
+		t.Fatalf("sign in %s: %v", email, err)
+	}
+	token, err := app.sessions.Mint(sessions.Session{
+		Subject: strconv.FormatInt(user.ID, 10), Method: "password",
+		AuthTime: time.Now()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &http.Cookie{Name: app.sessions.CookieName(), Value: token}
+}
+
+// signInByForm signs a player in through the real form, proof of work
+// and all, and returns the session cookie.
+func (app *testApp) signInByForm(t *testing.T, email string) *http.Cookie {
 	t.Helper()
 	page := app.get(t, "/login")
 	// The proof's challenge refuses a post sooner than its MinAge.
@@ -192,4 +221,14 @@ func wantBody(
 			t.Fatalf("the page lacks %q:\n%s", text, body)
 		}
 	}
+}
+
+// photoStore keeps a test's treasure photos in its own directory.
+func photoStore(t testing.TB) blobs.Store {
+	t.Helper()
+	store, err := blobs.Dir(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return store
 }

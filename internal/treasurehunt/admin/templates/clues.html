@@ -1,0 +1,13 @@
+{{/* Every clue, newest first, or one hunt's with ?hunt_id. */}}
+{{define "up"}}{{path $ "/admin"}}{{end}}
+{{define "upLabel"}}Admin{{end}}
+{{define "title"}}Clues{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "page-header" dict "L" $L "Title" "Clues" "ActionHref" (path $ (printf "/admin/clues/new%s" (huntQuery .HuntID))) "ActionLabel" "New clue" "ActionIcon" "plus"}}
+{{template "admin-tabs" dict "Page" $ "Current" "clues"}}
+{{if .HuntID}}<p><a href="{{path $ "/admin/clues"}}">Show every hunt's clues</a></p>{{end}}
+{{if .Clues}}<div rst-list>
+{{range .Clues}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/admin/clues/%d" .ID)) "Main" (printf "%s · %s" .Hunt.Name .Location.Name) "Sub" (or (truncate .Text 50) "No riddle") "StatusLabel" .Difficulty.Label "StatusTone" "neutral" "Menu" (list (dict "Label" "Edit" "Href" (path $ (printf "/admin/clues/%d/edit" .ID))) (dict "Label" "Delete…" "Href" (path $ (printf "/admin/clues/%d/delete" .ID)) "Danger" true))}}{{end}}
+</div>
+{{else}}{{template "empty-state" dict "L" $L "Title" "No clues found." "Body" "A clue sends players of a hunt to one location with a riddle." "ActionHref" (path $ "/admin/clues/new") "ActionLabel" "Create your first clue"}}{{end}}
+{{end}}

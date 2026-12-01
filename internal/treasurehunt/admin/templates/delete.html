@@ -1,0 +1,13 @@
+{{/* Every admin deletion confirms on this page first: Kind, Name, the
+     consequence, and the form posting to Action. */}}
+{{define "up"}}{{path $ .Back}}{{end}}
+{{define "upLabel"}}Back{{end}}
+{{define "title"}}Delete {{.Kind}}?{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "back-nav" dict "L" $L "Href" (path $ .Back) "Label" "Back"}}
+{{template "page-header" dict "L" $L "Title" (printf "Delete this %s?" .Kind) "Sub" .Name}}
+<section rst-box>
+<p>{{.Consequence}} This cannot be undone.</p>
+{{template "confirm-form" dict "L" $L "Action" (path $ .Action) "Label" (printf "Delete %s" .Kind) "Danger" true "CancelHref" (path $ .Back)}}
+</section>
+{{end}}

@@ -48,7 +48,7 @@ func TestSignedInPlayersSkipTheLandingAndSignInPages(t *testing.T) {
 	t.Parallel()
 	app := newApp(t)
 	app.player(t, "ada@example.com")
-	session := app.signIn(t, "ada@example.com")
+	session := app.signInByForm(t, "ada@example.com")
 	wantRedirect(t, app.get(t, "/", session), "/dashboard")
 	wantRedirect(t, app.get(t, "/login", session), "/dashboard")
 }
@@ -57,7 +57,7 @@ func TestLogOutEndsTheSession(t *testing.T) {
 	t.Parallel()
 	app := newApp(t)
 	app.player(t, "ada@example.com")
-	session := app.signIn(t, "ada@example.com")
+	session := app.signInByForm(t, "ada@example.com")
 	recorder := app.post(t, "/logout", nil, session)
 	wantStatus(t, recorder, http.StatusSeeOther)
 	wantStatus(t, app.get(t, "/dashboard", session), http.StatusSeeOther)

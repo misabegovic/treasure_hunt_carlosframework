@@ -1,0 +1,12 @@
+{{/* Every team, newest first. */}}
+{{define "up"}}{{path $ "/admin"}}{{end}}
+{{define "upLabel"}}Admin{{end}}
+{{define "title"}}Teams{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "page-header" dict "L" $L "Title" "Teams" "Sub" (printf "%d total" (len .Teams))}}
+{{template "admin-tabs" dict "Page" $ "Current" "teams"}}
+{{if .Teams}}<div rst-list>
+{{range .Teams}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/admin/teams/%d" .ID)) "Main" .Name "Sub" (printf "%s · code %s · created %s" (plural .Members "member" "members") .InviteCode (date $L .CreatedAt "stamp")) "Lead" "accent" "LeadInitial" (initial .Name)}}{{end}}
+</div>
+{{else}}{{template "empty-state" dict "L" $L "Title" "No teams yet." "Body" "Players make their own teams and join them with invite codes."}}{{end}}
+{{end}}

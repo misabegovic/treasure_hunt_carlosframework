@@ -3,6 +3,7 @@ package treasurehunt
 import (
 	"io/fs"
 
+	"treasurehunt/internal/treasurehunt/admin"
 	"treasurehunt/internal/treasurehunt/board"
 	"treasurehunt/internal/treasurehunt/play"
 	"treasurehunt/internal/treasurehunt/teams"
@@ -22,4 +23,5 @@ var features = []feature{
 	{play.Templates, play.Prefix, play.Pages},
 	{teams.Templates, teams.Prefix, teams.Pages},
 	{board.Templates, board.Prefix, board.Pages},
+	{admin.Templates, admin.Prefix, admin.Pages},
 }

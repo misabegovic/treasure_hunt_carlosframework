@@ -1,0 +1,12 @@
+{{/* Every location, newest first. */}}
+{{define "up"}}{{path $ "/admin"}}{{end}}
+{{define "upLabel"}}Admin{{end}}
+{{define "title"}}Locations{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "page-header" dict "L" $L "Title" "Locations" "ActionHref" (path $ "/admin/locations/new") "ActionLabel" "New location" "ActionIcon" "plus"}}
+{{template "admin-tabs" dict "Page" $ "Current" "locations"}}
+{{if .Locations}}<div rst-list>
+{{range .Locations}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/admin/locations/%d" .ID)) "Main" .Name "Sub" (printf "%s · %s · %s · %s" .City .Country .Difficulty.Label (radius .UnlockRadius)) "Menu" (list (dict "Label" "Edit" "Href" (path $ (printf "/admin/locations/%d/edit" .ID))) (dict "Label" "Delete…" "Href" (path $ (printf "/admin/locations/%d/delete" .ID)) "Danger" true))}}{{end}}
+</div>
+{{else}}{{template "empty-state" dict "L" $L "Title" "No locations found." "Body" "Locations are the real places clues send players to." "ActionHref" (path $ "/admin/locations/new") "ActionLabel" "Create your first location"}}{{end}}
+{{end}}

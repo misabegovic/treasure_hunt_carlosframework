@@ -86,3 +86,35 @@ func (status AdventureStatus) Label() string {
 func (difficulty Difficulty) Valid() bool {
 	return slices.Contains(Difficulties, difficulty)
 }
+
+// Option is one choice in a select, for the field-select partial.
+type Option struct {
+	Label, Value string
+	Selected     bool
+}
+
+// Choices offers values as a select's options, the current one selected.
+func Choices[T ~string](
+	values []T, label func(T) string, current string,
+) []Option {
+	choices := make([]Option, len(values))
+	for index, value := range values {
+		choices[index] = Option{Label: label(value), Value: string(value),
+			Selected: string(value) == current}
+	}
+	return choices
+}
+
+// DifficultyChoices, HuntStatusChoices and HuntTypeChoices are the
+// selects' options for pages, the current value selected.
+func DifficultyChoices(current string) []Option {
+	return Choices(Difficulties, Difficulty.Label, current)
+}
+
+func HuntStatusChoices(current string) []Option {
+	return Choices(HuntStatuses, HuntStatus.Label, current)
+}
+
+func HuntTypeChoices(current string) []Option {
+	return Choices(HuntTypes, HuntType.Label, current)
+}
