@@ -1,0 +1,52 @@
+// Command treasurehunt serves the app.
+package main
+
+import (
+	"log/slog"
+	"os"
+	"time"
+
+	"amadan.net/rastrillo/rastrillo"
+	"amadan.net/rastrillo/rastrillo/basepath"
+	"amadan.net/rastrillo/rastrillo/db"
+
+	genlocales "treasurehunt/gen/locales"
+	"treasurehunt/internal/treasurehunt"
+)
+
+func main() {
+	// First, so perf's cold budget counts the whole start.
+	started := time.Now()
+	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	options, err := rastrillo.Resolve(rastrillo.Options{
+		DBPath:        "treasurehunt.db",
+		Logger:        logger,
+		Locales:       genlocales.Locales,
+		DefaultLocale: genlocales.DefaultLocale,
+	})
+	exitOnError(logger, "resolve activation", err)
+	database, err := db.Open(options.DBPath, logger)
+	exitOnError(logger, "open database", err)
+	defer database.Close()
+	origin := rastrillo.Origin("TREASUREHUNT_ORIGIN", logger)
+	// RASTRILLO_SLUG serves under /<slug>; README.md's Deploy says more.
+	options.BasePath, err = basepath.FromEnv(origin, os.Getenv)
+	exitOnError(logger, "base path", err)
+	if options.BasePath.Enabled() {
+		logger.Info("base path", "path", "/"+options.BasePath.Slug)
+	}
+	mux, hub, err := treasurehunt.New(
+		database, origin, logger)
+	exitOnError(logger, "build app", err)
+	treasurehunt.Configure(&options, mux, hub, started)
+	// The app opened the database itself: Serve must not open another.
+	options.DBPath = ""
+	exitOnError(logger, "serve", rastrillo.Serve(options))
+}
+
+func exitOnError(logger *slog.Logger, step string, err error) {
+	if err != nil {
+		logger.Error(step, "err", err)
+		os.Exit(1)
+	}
+}

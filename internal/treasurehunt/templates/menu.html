@@ -1,0 +1,18 @@
+{{/* The Menu page, one level up from every page:
+     on a phone the bar's nav is its rows, and on a desktop the list
+     below. A new page gets a nav link with an id, a row here, and an
+     up block naming {{path $ "/menu#<that id>"}}. */}}
+{{define "view"}}index{{end}}
+{{define "brand"}}<a rst-shell-brand href="{{path $ "/"}}">treasurehunt</a>{{end}}
+{{define "nav"}}
+<a id="nav-home" href="{{path $ "/"}}">Home</a>
+{{end}}
+{{define "content"}}
+<header rst-page-header>
+<div rst-page-header-titles><h1>Menu</h1></div>
+</header>
+<div rst-list>
+<div rst-row><span rst-row-main><a class="rst-nm"
+     href="{{path $ "/"}}">Home</a></span></div>
+</div>
+{{end}}

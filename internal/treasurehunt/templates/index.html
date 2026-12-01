@@ -1,0 +1,10 @@
+{{/* The home page. On a phone its way up goes to
+     the Menu page, to this page's row there. */}}
+{{define "up"}}{{path $ "/menu#nav-home"}}{{end}}
+{{define "brand"}}<a rst-shell-brand href="{{path $ "/"}}">treasurehunt</a>{{end}}
+{{define "nav"}}
+<a id="nav-home" href="{{path $ "/"}}" aria-current="page">Home</a>
+{{end}}
+{{define "content"}}
+<h1>Hello, World — this is a rastrillo app.</h1>
+{{end}}

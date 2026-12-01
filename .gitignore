@@ -1,0 +1,5 @@
+# Build output and the local database.
+/releases/
+/treasurehunt.db
+/treasurehunt.db-wal
+/treasurehunt.db-shm

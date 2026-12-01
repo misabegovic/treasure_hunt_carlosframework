@@ -1,0 +1,3 @@
+#!/bin/sh
+# For a runner without steps. Keep it executable, or the job is skipped.
+exec make ci
