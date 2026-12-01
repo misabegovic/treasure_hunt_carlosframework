@@ -1,0 +1,92 @@
+/* The treasure hunt's own layer over Fiesta: the conference's ruby as
+   the accent, a serif for display headings, and the few pieces the
+   design system has no component for (the landing hero, a route's
+   progress, a location check's result). Loaded after tokens.css and
+   theme.css, so it wins; base styles stay untouched.
+
+   The ruby is darkened from the brand's #e30818 to #b8061a in light, so
+   it clears 4.5:1 as text on white (6.2:1), and lightened to #ff8f99 in
+   dark for the same reason on the dark surface. */
+
+:root {
+  --rst-accent: light-dark(#b8061a, #ff8f99);
+  --rst-accent-soft: light-dark(#fdecee, #3a1418);
+  --th-display: "Iowan Old Style", "Palatino Linotype", Palatino,
+    "Book Antiqua", Georgia, serif;
+}
+
+@supports (color: rgb(from red r g b)) {
+  :root {
+    --rst-accent-fill: light-dark(#b8061a, #c40a1f);
+    --rst-accent-fill-hover: light-dark(#93051a, #a30819);
+  }
+}
+
+h1 { font-family: var(--th-display); }
+
+.brand-logo { display: block; height: 28px; width: 88px;
+  max-width: none; object-fit: contain; object-position: left; }
+
+/* The landing hero. */
+.hero { display: grid; gap: 1rem; margin-block: 1rem 2rem;
+  align-items: center; }
+@media (min-width: 900px) {
+  .hero { grid-template-columns: 3fr 2fr; column-gap: 2.5rem; }
+  .hero > :not(.hero-chest) { grid-column: 1; }
+  .hero-chest { grid-column: 2; grid-row: 1 / span 4; }
+}
+.hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.05;
+  margin: 0; }
+.hero .accent, .accent { color: var(--rst-accent); font-style: italic; }
+.hero .lead { font-size: 1.15rem; color: var(--rst-text-muted);
+  max-width: 38rem; margin: 0; }
+.hero .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
+.hero-chest { width: 100%; max-height: 24rem; height: auto;
+  object-fit: cover; border-radius: var(--rst-radius);
+  box-shadow: var(--rst-shadow-pop); }
+.eyebrow { font-size: .75rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--rst-accent); margin: 0;
+  font-weight: 600; }
+.steps { margin: 0; padding-inline-start: 1.25rem; display: grid;
+  gap: .75rem; }
+.foot-line { color: var(--rst-text-muted); font-size: .85rem; }
+.foot-line a { color: var(--rst-accent); }
+
+/* A route's progress: start, a bar, and the X at its end. The fill's
+   width comes from a class per step of ten, since the CSP drops style
+   attributes. */
+.route { display: grid; grid-template-columns: auto 1fr auto;
+  align-items: center; gap: .5rem; margin-block: .75rem; }
+.route-track { height: .5rem; border-radius: 999px;
+  background: var(--rst-surface-2); overflow: hidden; }
+.route-fill { height: 100%; background: var(--rst-accent);
+  width: var(--route-done, 0%); }
+.route-x { font-weight: 700; color: var(--rst-accent); }
+.route-start { width: .6rem; height: .6rem; border-radius: 50%;
+  background: var(--rst-accent); }
+.route-legend { display: flex; justify-content: space-between;
+  font-size: .8rem; color: var(--rst-text-muted); }
+.done-0 { --route-done: 0%; }   .done-10 { --route-done: 10%; }
+.done-20 { --route-done: 20%; } .done-30 { --route-done: 30%; }
+.done-40 { --route-done: 40%; } .done-50 { --route-done: 50%; }
+.done-60 { --route-done: 60%; } .done-70 { --route-done: 70%; }
+.done-80 { --route-done: 80%; } .done-90 { --route-done: 90%; }
+.done-100 { --route-done: 100%; }
+
+/* A location check's result, worded by how close it came. */
+.check { border-radius: var(--rst-radius); padding: .75rem 1rem;
+  border: 1px solid var(--rst-line); font-weight: 600; }
+.check-hot { background: var(--rst-tone-positive-bg);
+  color: var(--rst-tone-positive-fg); }
+.check-warm, .check-closer { background: var(--rst-tone-warning-bg);
+  color: var(--rst-tone-warning-fg); }
+.check-cold { background: var(--rst-tone-neutral-bg);
+  color: var(--rst-tone-neutral-fg); }
+
+.treasure { border: 2px solid var(--rst-accent); }
+.treasure-photo { width: 100%; max-width: 24rem; height: auto;
+  background: #fff; padding: .5rem; border-radius: var(--rst-radius); }
+.no-select { user-select: none; -webkit-user-select: none; }
+.watermark { color: var(--rst-text-faint); font-size: .75rem; }
+.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.4rem; letter-spacing: .15em; }

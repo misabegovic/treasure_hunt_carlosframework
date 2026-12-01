@@ -10,6 +10,19 @@ then, before each piece of work, the `skill/` topic its index names for
 it. Never another copy from the module cache: an older SKILL.md
 describes a framework this app is not built on.
 
+## Project notes
+
+- This is a port of the Rails app in `Ruby-Austria/treasure_hunt`. When
+  porting a feature, read the Rails source first and keep behavior
+  identical unless `docs/decisions.md` records a deliberate change.
+- Record every deliberate divergence from the Rails app in
+  `docs/decisions.md`.
+- Communicate with the user in their language; commit messages in
+  English.
+- `internal/treasurehunt/core` holds the models and every game rule;
+  feature packages (`play`, `teams`, `admin`) hold their actions and
+  templates and mount their routes from `Routes`.
+
 ## Layout
 
 - `internal/<app>/`: `app.go` (`App`, `New`), `routes.go` (every

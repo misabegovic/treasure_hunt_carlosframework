@@ -1,12 +1,29 @@
-# treasurehunt
+# TreasureHunt on CARLOS
 
-A [rastrillo](https://amadan.net/rastrillo/rastrillo) app. Run `make ci` before you push: it is the same gate CI runs. AGENTS.md has the working rules.
+A location-based treasure hunt for conferences: players walk to real places, check in with their phone's location, solve riddles, team up and race for the treasure at the end. It is a port of the Rails app [Ruby-Austria/treasure_hunt](https://github.com/Ruby-Austria/treasure_hunt) to [Rastrillo](https://rastrillo.org), the Go framework of the [CARLOS platform](https://carlosframework.com/platform/), with SQLite and the Fiesta design system. `docs/decisions.md` records what changed against Rails and why.
 
-Claude Code: `claude mcp add --transport http treasurehunt https://<host>/api/v1/mcp --header "Authorization: Bearer <token>"`, with a personal token
+## Run it
 
-## Templates
+You need Go 1.26 (the Makefile pins the toolchain).
 
-Start each template body with `{{$L := localizer $}}`. Pass `$L` first to `T`, `money` and the other locale functions, and pass `"L" $L` to every partial. A page without `$L` fails instead of showing the wrong language.
+```sh
+go run ./cmd/treasurehunt -addr :8080
+```
+
+The app migrates its SQLite file (`treasurehunt.db`) at boot. Set `TREASUREHUNT_ORIGIN=http://localhost:8080` when it is not served at its default origin; the CSRF check and the cookies go by it.
+
+## Check it
+
+```sh
+make ci             # the whole gate, as CI runs it
+go test -short ./...  # while editing
+```
+
+`AGENTS.md` has the working rules, and `make ci` is the gate every change passes before it is pushed.
+
+## Branding
+
+Every conference detail comes from `CONFERENCE_*` environment variables: `NAME`, `SHORT_NAME`, `CITY`, `DATES`, `THEME_COLOR`, `WEBSITE_URL` and `CONTACT_EMAIL`. The defaults are RubyConf Austria 2026's.
 
 ## Browser drive
 
@@ -16,14 +33,8 @@ Start each template body with `{{$L := localizer $}}`. Pass `$L` first to `T`, `
 go test -tags browser ./...
 ```
 
-It finds Chromium on PATH, through `RASTRILLO_CHROME`, or in a Playwright cache. **A skip is not a pass:** with no browser it fails. Set `RASTRILLO_BROWSER_OPTIONAL=1` to skip it on purpose. `make ci` does not run it. Choose whether your CI runs it.
+It finds Chromium on PATH, through `RASTRILLO_CHROME`, or in a Playwright cache. **A skip is not a pass:** with no browser it fails. Set `RASTRILLO_BROWSER_OPTIONAL=1` to skip it on purpose. `make ci` does not run it.
 
-## Deploy
+## License
 
-A hub can serve this app as a tenant, each instance under its own `/<slug>`. Set the app's config once, before its first instance:
-
-```sh
-carlos env set --app treasurehunt TREASUREHUNT_ORIGIN=https://<product> RASTRILLO_SLUG_FROM_HOST=1
-```
-
-Each instance then reads its slug from its hostname. Keep slugs to 25 characters (`provision.MaxSlug`), or set `RASTRILLO_SLUG`.
+MIT, as the Rails app.

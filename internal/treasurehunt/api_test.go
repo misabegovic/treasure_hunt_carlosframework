@@ -30,9 +30,9 @@ import (
 // nothing, so the answer is the API's own 404.
 func TestAPIAnswersInJSON(t *testing.T) {
 	t.Parallel()
-	handler := newApp(t)
+	app := newApp(t)
 	for _, path := range []string{"/api/v1", "/api/v1/notes"} {
-		recorder := get(t, handler, path)
+		recorder := app.get(t, path)
 		var answer struct{ Error struct{ Code string } }
 		err := json.Unmarshal(recorder.Body.Bytes(), &answer)
 		if recorder.Code != http.StatusNotFound ||

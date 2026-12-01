@@ -5,9 +5,10 @@ import (
 
 	"amadan.net/rastrillo/rastrillo/action"
 	"amadan.net/rastrillo/rastrillo/csrf"
+
+	"treasurehunt/internal/treasurehunt/core"
 )
 
-const homePage action.Path = "/"
 const livePage action.Path = "/live"
 const menuPage action.Path = "/menu"
 
@@ -18,12 +19,22 @@ func Routes(routes *action.Routes, app *App) {
 	routes.Mount("/static", assets.Handler(), "static")
 	routes.Mount("/api/v1/mcp", app.mcp, "mcp")
 	routes.Mount("/api/v1", app.api, "api")
+	routes.Mount("/pow", http.StripPrefix("/pow/", powAssets.Handler()),
+		"pow")
 	// Every page and form goes in this group: it is what checks CSRF.
 	routes.Group(func(guarded *action.Routes) {
 		guarded.Guard("csrf", csrf.Protect(app.origin))
 		guarded.Guard("pages", pages.Middleware)
-		guarded.Get(homePage, app.home)
+		// The layout reads the session on every page.
+		guarded.Guard("signedIn", app.sessions.Middleware)
+		guarded.Guard("viewer", app.viewer)
+		app.mountSignin(guarded)
+		guarded.Get(core.HomePage, app.home)
 		guarded.Get(menuPage, app.menu)
 		guarded.Handle(http.MethodGet, livePage, app.live.Handler(), "live")
+		guarded.Group(func(owned *action.Routes) {
+			owned.Guard("session", app.sessions.Require)
+			owned.Get(core.DashboardPage, app.dashboard)
+		})
 	})
 }

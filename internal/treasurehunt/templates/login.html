@@ -1,0 +1,22 @@
+{{/* The sign-in page, drawn by the password plugin's RenderSignin.
+     Admins hand out every account, so there is no sign-up link. */}}
+{{define "up"}}{{path $ "/menu#nav-login"}}{{end}}
+{{define "title"}}Sign in{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "page-header" dict "L" $L "Title" "Sign in." "Sub" "Welcome back, Rubyist."}}
+{{with .Content}}
+<div rst-box-head><h2>{{with opt $ "Conference"}}{{.Name}} · {{.City}}{{end}}</h2></div>
+<section rst-box>
+<p>Sign in with your conference credentials to start solving riddles across the city.</p>
+{{template "form-error" (withL (.Error) $L)}}
+<form rst-form method="post" action="{{path $ "/login"}}"{{with .Proof}} {{.Attrs}}{{end}}>
+{{with .Proof}}{{.Fields}}{{end}}
+<input type="hidden" name="return_to" value="{{.ReturnTo}}">
+{{template "field-text" dict "L" $L "Name" "email" "Label" "Email" "Type" "email" "Value" .Email "Required" true "Autocomplete" "email" "Autofocus" true}}
+{{template "field-text" dict "L" $L "Name" "password" "Label" "Password" "Type" "password" "Required" true "Autocomplete" "current-password"}}
+{{template "form-foot" dict "L" $L "Submit" "Sign in" "Proof" .Proof "CancelHref" (path $ "/") "CancelLabel" "Back to home"}}
+</form>
+{{with .Proof}}{{.Script}}{{end}}
+</section>
+{{end}}
+{{end}}

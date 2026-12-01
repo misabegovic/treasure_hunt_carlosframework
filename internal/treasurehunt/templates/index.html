@@ -1,10 +1,30 @@
-{{/* The home page. On a phone its way up goes to
-     the Menu page, to this page's row there. */}}
-{{define "up"}}{{path $ "/menu#nav-home"}}{{end}}
-{{define "brand"}}<a rst-shell-brand href="{{path $ "/"}}">treasurehunt</a>{{end}}
-{{define "nav"}}
-<a id="nav-home" href="{{path $ "/"}}" aria-current="page">Home</a>
+{{/* The landing page for a visitor who is not signed in. */}}
+{{define "up"}}{{path $ "/menu"}}{{end}}
+{{define "content"}}{{$L := localizer $}}{{$conference := .Conference}}
+<section class="hero">
+<p class="eyebrow">Live · {{$conference.Dates}} · {{$conference.City}}</p>
+<h1>Hunt for treasure across <span class="accent">{{$conference.City}}</span>.</h1>
+<p class="lead">Two hunts crafted for RubyConf Austria attendees. One ends at a €3,000 treasure chest. The other? A sweet reward.</p>
+<p class="actions"><a rst-btn="primary lg" href="{{path $ "/login"}}">Log in to start</a> <a rst-btn="lg" href="{{path $ "/leaderboard"}}">View leaderboard</a></p>
+<img class="hero-chest" src="{{path $ (asset "static/treasure_chest.webp")}}" alt="Treasure chest worth 3,000 EUR" width="640" height="480">
+</section>
+<div rst-stats>
+{{template "stat" dict "L" $L "Label" "Hunts" "Value" (len .Hunts) "Lead" true}}
+{{template "stat" dict "L" $L "Label" "Days" "Value" 3}}
+{{template "stat" dict "L" $L "Label" "Prize" "Value" "€3K"}}
+</div>
+<div rst-box-head><h2>Three steps to the treasure.</h2></div>
+<section rst-box>
+<ol class="steps">
+<li><strong>Form a team.</strong> Solo or squad. Share an invite code to join forces with fellow attendees.</li>
+<li><strong>Solve the clues.</strong> Each hunt is a sequence of real {{$conference.City}} locations. Walk there. Check in. Continue.</li>
+<li><strong>Claim your prize.</strong> One hunt ends at a €3,000 chest. The other at a sweet reward. First team to finish either claims it.</li>
+</ol>
+</section>
+{{if .Hunts}}
+<div rst-box-head><h2>The hunts</h2><a rst-btn="sm" href="{{path $ "/leaderboard"}}">Full leaderboard</a></div>
+<div rst-list>
+{{range .Hunts}}{{template "list-row-action" dict "L" $L "Href" (path $ (printf "/hunts/%d" .ID)) "Main" .Name "Sub" (printf "%d clues" .ClueCount) "Lead" "accent" "LeadInitial" (initial .Name)}}{{end}}
+</div>
 {{end}}
-{{define "content"}}
-<h1>Hello, World — this is a rastrillo app.</h1>
 {{end}}

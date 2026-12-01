@@ -12,17 +12,27 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
+	"gorm.io/gorm"
+
+	"amadan.net/rastrillo/rastrillo/background"
 	"amadan.net/rastrillo/rastrillo/budget"
 	"amadan.net/rastrillo/rastrillo/db"
 	"amadan.net/rastrillo/rastrillo/dbtest"
+	"amadan.net/rastrillo/rastrillo/password"
+	"amadan.net/rastrillo/rastrillo/pow/powtest"
 
 	"treasurehunt/internal/treasurehunt"
+	"treasurehunt/internal/treasurehunt/core"
 )
 
 // testOrigin is the app's origin here, which post presents as a browser
 // form would.
 const testOrigin = "http://app.test"
+
+// testPassword is every test player's password.
+const testPassword = "secret-sauce"
 
 // schema is migrated once and copied for each test: migrating per test
 // cost Tito Go 207ms a test against 2.5ms for a copy.
@@ -34,7 +44,14 @@ func TestMain(suite *testing.M) {
 	os.Exit(code)
 }
 
-func newApp(t *testing.T) http.Handler {
+// testApp is the app as main.go builds it, plus its database for
+// arranging rows and checking what a request wrote.
+type testApp struct {
+	handler  http.Handler
+	database *gorm.DB
+}
+
+func newApp(t *testing.T) *testApp {
 	t.Helper()
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	database, err := db.Open(schema.Path(t), logger)
@@ -42,37 +59,128 @@ func newApp(t *testing.T) http.Handler {
 		t.Fatalf("db.Open: %v", err)
 	}
 	t.Cleanup(func() { database.Close() })
-	mux, _, err := treasurehunt.New(
-		database, testOrigin, logger)
+	group := &background.Group{}
+	t.Cleanup(group.Stop)
+	mux, _, err := treasurehunt.New(database, testOrigin, group, logger)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
-	return mux
+	return &testApp{handler: mux, database: database.G}
 }
 
-func get(
-	t *testing.T, handler http.Handler, target string,
+func (app *testApp) get(
+	t *testing.T, target string, cookies ...*http.Cookie,
 ) *httptest.ResponseRecorder {
 	t.Helper()
-	recorder := httptest.NewRecorder()
-	handler.ServeHTTP(recorder,
-		httptest.NewRequest(http.MethodGet, target, nil))
-	return recorder
+	request := httptest.NewRequest(http.MethodGet, target, nil)
+	return app.serve(request, cookies)
 }
 
 // post sends the Origin header csrf.Protect asks of a form; a 403 does
 // not say it is missing.
-//
-//lint:ignore U1000 kept for the app's first form test
-func post(
-	t *testing.T, handler http.Handler, target string, form url.Values,
+func (app *testApp) post(
+	t *testing.T, target string, form url.Values, cookies ...*http.Cookie,
 ) *httptest.ResponseRecorder {
 	t.Helper()
 	request := httptest.NewRequest(http.MethodPost, target,
 		strings.NewReader(form.Encode()))
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	request.Header.Set("Origin", testOrigin)
+	return app.serve(request, cookies)
+}
+
+func (app *testApp) serve(
+	request *http.Request, cookies []*http.Cookie,
+) *httptest.ResponseRecorder {
+	for _, cookie := range cookies {
+		request.AddCookie(cookie)
+	}
 	recorder := httptest.NewRecorder()
-	handler.ServeHTTP(recorder, request)
+	app.handler.ServeHTTP(recorder, request)
 	return recorder
+}
+
+// player creates an attendee whose password is testPassword.
+func (app *testApp) player(t *testing.T, email string) core.User {
+	t.Helper()
+	hash, err := password.Hash(testPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	user := core.User{Email: email, PasswordHash: hash}
+	app.create(t, &user)
+	return user
+}
+
+func (app *testApp) create(t *testing.T, row any) {
+	t.Helper()
+	if err := app.database.Create(row).Error; err != nil {
+		t.Fatalf("create %T: %v", row, err)
+	}
+}
+
+// signIn signs a player in through the real form, proof of work and all,
+// and returns the session cookie.
+func (app *testApp) signIn(t *testing.T, email string) *http.Cookie {
+	t.Helper()
+	page := app.get(t, "/login")
+	// The proof's challenge refuses a post sooner than its MinAge.
+	time.Sleep(600 * time.Millisecond)
+	form := powtest.Fill(t, page.Body.Bytes(), url.Values{
+		"email": {email}, "password": {testPassword}})
+	recorder := app.post(t, "/login", form)
+	if recorder.Code != http.StatusSeeOther {
+		t.Fatalf("sign in %s: status %d, want 303:\n%s", email,
+			recorder.Code, recorder.Body.String())
+	}
+	for _, cookie := range recorder.Result().Cookies() {
+		if strings.HasSuffix(cookie.Name, "rastrillo_session") {
+			return cookie
+		}
+	}
+	t.Fatalf("sign in %s: no session cookie", email)
+	return nil
+}
+
+// flashOf is the flash cookie a redirect set, to carry to the next page.
+func flashOf(recorder *httptest.ResponseRecorder) []*http.Cookie {
+	var flashes []*http.Cookie
+	for _, cookie := range recorder.Result().Cookies() {
+		if strings.HasPrefix(cookie.Name, "rastrillo_flash") {
+			flashes = append(flashes, cookie)
+		}
+	}
+	return flashes
+}
+
+func wantStatus(
+	t *testing.T, recorder *httptest.ResponseRecorder, status int,
+) {
+	t.Helper()
+	if recorder.Code != status {
+		t.Fatalf("status %d, want %d:\n%s", recorder.Code, status,
+			recorder.Body.String())
+	}
+}
+
+func wantRedirect(
+	t *testing.T, recorder *httptest.ResponseRecorder, location string,
+) {
+	t.Helper()
+	wantStatus(t, recorder, http.StatusSeeOther)
+	if got := recorder.Header().Get("Location"); got != location {
+		t.Fatalf("Location %q, want %q", got, location)
+	}
+}
+
+func wantBody(
+	t *testing.T, recorder *httptest.ResponseRecorder, texts ...string,
+) {
+	t.Helper()
+	body := recorder.Body.String()
+	for _, text := range texts {
+		if !strings.Contains(body, text) {
+			t.Fatalf("the page lacks %q:\n%s", text, body)
+		}
+	}
 }

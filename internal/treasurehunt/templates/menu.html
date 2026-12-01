@@ -1,18 +1,14 @@
-{{/* The Menu page, one level up from every page:
-     on a phone the bar's nav is its rows, and on a desktop the list
-     below. A new page gets a nav link with an id, a row here, and an
-     up block naming {{path $ "/menu#<that id>"}}. */}}
+{{/* The Menu page, one level up from every page: on a phone the bar's
+     nav is its rows, and on a desktop the list below. */}}
 {{define "view"}}index{{end}}
-{{define "brand"}}<a rst-shell-brand href="{{path $ "/"}}">treasurehunt</a>{{end}}
-{{define "nav"}}
-<a id="nav-home" href="{{path $ "/"}}">Home</a>
-{{end}}
-{{define "content"}}
-<header rst-page-header>
-<div rst-page-header-titles><h1>Menu</h1></div>
-</header>
+{{define "title"}}Menu{{end}}
+{{define "content"}}{{$L := localizer $}}
+{{template "page-header" dict "L" $L "Title" "Menu"}}
 <div rst-list>
-<div rst-row><span rst-row-main><a class="rst-nm"
-     href="{{path $ "/"}}">Home</a></span></div>
+{{if .SignedIn}}<div rst-row><span rst-row-main><a class="rst-nm" href="{{path $ "/dashboard"}}">Dashboard</a></span></div>{{end}}
+<div rst-row><span rst-row-main><a class="rst-nm" href="{{path $ "/leaderboard"}}">Leaderboard</a></span></div>
+{{with .Viewer}}<div rst-row><span rst-row-main><a class="rst-nm" href="{{if .Team}}{{path $ "/team"}}{{else}}{{path $ "/team/new"}}{{end}}">{{with .Team}}<bdi>{{.Name}}</bdi>{{else}}Team up{{end}}</a></span></div>{{end}}
+{{if .Admin}}<div rst-row><span rst-row-main><a class="rst-nm" href="{{path $ "/admin"}}">Admin</a></span></div>{{end}}
+{{if not .SignedIn}}<div rst-row><span rst-row-main><a class="rst-nm" href="{{path $ "/login"}}">Log in</a></span></div>{{end}}
 </div>
 {{end}}

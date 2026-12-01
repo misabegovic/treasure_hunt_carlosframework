@@ -6,20 +6,31 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
+	"strings"
 	"testing"
 	"time"
 
+	"gorm.io/gorm"
+
 	"amadan.net/rastrillo/rastrillo"
+	"amadan.net/rastrillo/rastrillo/background"
 	"amadan.net/rastrillo/rastrillo/db"
+	"amadan.net/rastrillo/rastrillo/password"
 	"amadan.net/rastrillo/rastrillo/perf/perftest"
+	"amadan.net/rastrillo/rastrillo/pow/powtest"
 
 	genlocales "treasurehunt/gen/locales"
 	"treasurehunt/internal/treasurehunt"
+	"treasurehunt/internal/treasurehunt/core"
 )
+
+const perfAdmin = "perf-admin@example.com"
 
 // Every GET screen is held to 150ms to first byte and to its first-load
 // weight: a new route fails until measured or in .rastrillo/budgets.txt.
 // Never t.Parallel() in this file: a perf test measures its neighbours.
+// The walk signs in as an admin, so it reaches every screen.
 func TestPerfScreens(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	database, err := db.Open(schema.Path(t), logger)
@@ -27,15 +38,18 @@ func TestPerfScreens(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer database.Close()
+	group := &background.Group{}
 	router, hub, err := treasurehunt.Router(
-		database, testOrigin, logger)
+		database, testOrigin, group, logger)
 	if err != nil {
 		t.Fatal(err)
 	}
+	seedPerf(t, database.G)
 	mux := http.NewServeMux()
 	mux.Handle("/", router)
 	options := servingOptions(logger)
 	treasurehunt.Configure(&options, mux, hub, time.Now())
+	options.Background = group
 	handler, closeAll, err := rastrillo.Handler(options)
 	if err != nil {
 		t.Fatal(err)
@@ -45,7 +59,63 @@ func TestPerfScreens(t *testing.T) {
 			t.Error(err)
 		}
 	}()
-	perftest.Screens(t, perftest.ScreenConfig{Routes: router, Handler: handler})
+	perftest.Screens(t, perftest.ScreenConfig{Routes: router,
+		Handler: handler, Signin: perfSignin(t),
+		Paths: perfPaths, Expect: perfExpect})
+}
+
+// perfPaths gives each route with a parameter the row seedPerf made.
+var perfPaths = map[string]string{}
+
+// perfExpect is what a signed-in admin gets where it is not a page.
+var perfExpect = map[string]int{
+	"/":      http.StatusSeeOther,
+	"/login": http.StatusSeeOther,
+}
+
+// seedPerf writes the rows the walked screens show: an admin, and as
+// much play as a busy evening of the hunt.
+func seedPerf(t *testing.T, database *gorm.DB) {
+	hash, err := password.Hash(testPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	admin := core.User{Email: perfAdmin, PasswordHash: hash, Admin: true}
+	if err := database.Create(&admin).Error; err != nil {
+		t.Fatal(err)
+	}
+}
+
+// perfSignin signs the walk's client in through the real form. Origin is
+// the app's, not the test server's: csrf.Protect compares with it.
+func perfSignin(t *testing.T) func(*http.Client, string) {
+	return func(client *http.Client, base string) {
+		page, err := client.Get(base + "/login")
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := io.ReadAll(page.Body)
+		page.Body.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(600 * time.Millisecond)
+		form := powtest.Fill(t, body, url.Values{
+			"email": {perfAdmin}, "password": {testPassword}})
+		request, err := http.NewRequest(http.MethodPost, base+"/login",
+			strings.NewReader(form.Encode()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.Header.Set("Content-Type",
+			"application/x-www-form-urlencoded")
+		request.Header.Set("Origin", testOrigin)
+		answer, err := client.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		answer.Body.Close()
+	}
 }
 
 func TestPerfBoot(t *testing.T) {
@@ -63,14 +133,15 @@ func boot(path string) (http.Handler, func(), error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	mux, hub, err := treasurehunt.New(
-		database, testOrigin, logger)
+	group := &background.Group{}
+	mux, hub, err := treasurehunt.New(database, testOrigin, group, logger)
 	if err != nil {
 		database.Close()
 		return nil, nil, err
 	}
 	options := servingOptions(logger)
 	treasurehunt.Configure(&options, mux, hub, started)
+	options.Background = group
 	handler, closeAll, err := rastrillo.Handler(options)
 	if err != nil {
 		database.Close()

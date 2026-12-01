@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>{{block "title" .}}Hello{{end}}</title>
+<title>{{block "title" .}}{{with opt $ "Conference"}}{{.Name}} — Treasure Hunt{{end}}{{end}}</title>
 {{/* Before the stylesheets, so its scripts never wait for them. */}}
 {{block "head-early" .}}{{end}}
 <link rel="stylesheet" href="{{path $ pageStylesheet}}">
@@ -30,6 +30,7 @@
      more stylesheet. Empty by default, last in the head so an app's
      own CSS wins over the framework's, and the only block in the
      shells that is not chrome. */}}
+{{template "app-head" .}}
 {{block "head" .}}{{end}}
 </head>
 <body>
@@ -83,8 +84,8 @@
      page on a phone, where the bar's own brand gives way to it, so no
      page exposes two h1s. */}}
 <h1 rst-shell-title><span>{{template "brand" .}}</span><span>{{template "title" .}}</span></h1>
-{{block "brand" .}}{{$L := localizer $}}<a rst-shell-brand href="{{path $ "/"}}">{{T $L "rastrillo.ui.shell_home"}}</a>{{end}}
-<nav rst-shell-nav>{{block "nav" .}}{{end}}</nav>
+{{block "brand" .}}{{template "app-brand" .}}{{end}}
+<nav rst-shell-nav>{{block "nav" .}}{{template "app-nav" .}}{{end}}</nav>
 {{/* The account card. Its summary is the person's avatar (the profile
      block) on a phone and "Account" with a caret at 800px and up; both
      are always in the markup and tokens.css shows the right one. The
@@ -111,20 +112,21 @@
      locale and scheme are the card's rows: an override writes its own
      rows, or nothing. */}}
 <details rst-dropdown rst-shell-account name="rst-shell-menu">
-<summary><span rst-shell-avatar>{{block "profile" .}}{{$L := localizer $}}<span rst-person-av="empty placeholder" aria-hidden="true"></span><span rst-person-name>{{T $L "rastrillo.ui.shell_account"}}</span>{{end}}</span><span rst-shell-account-label>{{T $L "rastrillo.ui.shell_account"}}</span><span rst-caret aria-hidden="true">{{icon "chevron-down"}}</span></summary>
+<summary><span rst-shell-avatar>{{block "profile" .}}{{template "app-profile" .}}{{end}}</span><span rst-shell-account-label>{{T $L "rastrillo.ui.shell_account"}}</span><span rst-caret aria-hidden="true">{{icon "chevron-down"}}</span></summary>
 <div rst-dropdown-menu>
 <div rst-shell-who>{{template "profile" .}}</div>
 {{block "scheme" .}}{{$L := localizer $}}{{template "scheme-menu" dict "L" $L "Scheme" (opt $ "Scheme") "Return" (opt $ "Return") "Action" (path $ "/_theme") "Card" true}}{{end}}
 {{block "locale" .}}{{$L := localizer $}}{{template "locale-menu" dict "L" $L "Items" (opt $ "Locales") "Return" (opt $ "Return") "Action" (path $ "/_locale") "Card" true}}{{end}}
-{{block "account" .}}{{end}}
+{{block "account" .}}{{template "app-account" .}}{{end}}
 </div>
 </details>
 </header>
 <main rst-page id="main">
 {{template "region:notice" .}}
+{{with opt $ "Alert"}}{{template "callout" dict "L" $L "Body" . "Tone" "negative" "Alert" true}}{{end}}
 {{template "content" .}}
 </main>
-<footer rst-shell-foot>{{block "foot" .}}{{end}}</footer>
+<footer rst-shell-foot>{{block "foot" .}}{{template "app-foot" .}}{{end}}</footer>
 </div>
 </body>
 </html>

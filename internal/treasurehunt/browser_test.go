@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"amadan.net/rastrillo/rastrillo/background"
 	"amadan.net/rastrillo/rastrillo/db"
 	"amadan.net/rastrillo/rastrillo/harness"
 	"github.com/chromedp/chromedp"
@@ -30,8 +31,9 @@ func TestBrowserWalk(t *testing.T) {
 			t.Fatalf("db.Open: %v", err)
 		}
 		t.Cleanup(func() { database.Close() })
-		mux, _, err := treasurehunt.New(
-			database, origin, logger)
+		group := &background.Group{}
+		t.Cleanup(group.Stop)
+		mux, _, err := treasurehunt.New(database, origin, group, logger)
 		if err != nil {
 			t.Fatalf("New: %v", err)
 		}

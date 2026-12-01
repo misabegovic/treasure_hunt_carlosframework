@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"maps"
 	"net/http"
+	"strings"
 
 	"amadan.net/rastrillo/rastrillo"
 	"amadan.net/rastrillo/rastrillo/flash"
@@ -13,6 +14,7 @@ import (
 	"amadan.net/rastrillo/rastrillo/ui"
 
 	genlocales "treasurehunt/gen/locales"
+	"treasurehunt/internal/treasurehunt/core"
 	"treasurehunt/internal/treasurehunt/icons"
 )
 
@@ -25,6 +27,10 @@ var assets = rastrillo.NewAssets(appFS)
 
 var pages, pagesErr = newPages()
 
+// rootPages are the pages this package draws; each feature package
+// brings its own.
+var rootPages = []string{"index", "menu", "errors", "tokens", "login"}
+
 func newPages() (*ui.Pages, error) {
 	config, err := locales.CheckConfig(
 		genlocales.DefaultLocale, genlocales.Locales)
@@ -32,15 +38,23 @@ func newPages() (*ui.Pages, error) {
 		return nil, err
 	}
 	files := map[string]ui.PageFile{}
-	for _, name := range []string{"index", "menu", "errors", "tokens"} {
+	for _, name := range rootPages {
 		files[name] = ui.PageFile{Path: "templates/" + name + ".html"}
+	}
+	for _, feature := range features {
+		for _, name := range feature.pages {
+			files[name] = ui.PageFile{FS: feature.templates,
+				Path: "templates/" + strings.TrimPrefix(name,
+					feature.prefix) + ".html"}
+		}
 	}
 	return ui.NewPages(ui.PagesConfig{
 		App: appFS, Layout: "templates/layout.html",
-		Pages: files, Locale: config, Assets: assets,
+		Shared: []string{"templates/shared.html"},
+		Pages:  files, Locale: config, Assets: assets,
 		// Both icon seams, always: icon alone breaks cdn and js icons.
 		Funcs: template.FuncMap{"icon": icons.Icon, "iconAssets": icons.Assets,
-			"asset": assets.Path},
+			"asset": assets.Path, "initial": initial, "add": add},
 	})
 }
 
@@ -74,8 +88,7 @@ func renderPage(
 			values = withRequest(request, values)
 			values["Live"] = hub.View(request)
 			if takeFlash && ok { // a flash follows a 303
-				notice, _ := flash.Take(response, request)
-				values["Notice"] = notice.Message
+				showFlash(values, response, request)
 			}
 			return values, nil
 		})
@@ -85,15 +98,42 @@ func renderPage(
 	}
 }
 
+// showFlash files the flash by its kind: a notice is the calm line the
+// layout keeps for live.js, an alert a problem, and a check-<level> the
+// result of a location check, worded by how close it came.
+func showFlash(
+	values map[string]any, response http.ResponseWriter,
+	request *http.Request,
+) {
+	message, found := flash.Take(response, request)
+	if !found {
+		return
+	}
+	switch level, isCheck := strings.CutPrefix(message.Kind, "check-"); {
+	case isCheck:
+		values["Check"] = core.Temperature{Level: level,
+			Message: message.Message}
+	case message.Kind == "alert":
+		values["Alert"] = message.Message
+	default:
+		values["Notice"] = message.Message
+	}
+}
+
 // withRequest copies data, so a map the caller reuses never carries one
 // request's language into the next.
 func withRequest(request *http.Request, data map[string]any) map[string]any {
-	values := map[string]any{}
+	values := map[string]any{"Section": ""}
 	maps.Copy(values, data)
 	localized := ui.ForRequest(request)
 	values["L"] = pages.LocalizerFor(request)
 	values["Locales"], values["Return"] = localized.Locales, localized.Return
 	values["Scheme"], values["Base"] = localized.Scheme, localized.Base
+	values["Conference"] = core.DefaultConference()
+	if viewer, signedIn := core.ViewerFrom(request.Context()); signedIn {
+		values["Viewer"], values["SignedIn"] = viewer, true
+		values["Admin"] = viewer.User.Admin
+	}
 	return values
 }
 
@@ -111,3 +151,13 @@ func ErrorPage(
 	renderPage(response, request, nil, "errors", status,
 		map[string]any{"Status": status, "Ref": ref})
 }
+
+// initial is the first letter of a name, for an avatar.
+func initial(name string) string {
+	for _, letter := range name {
+		return strings.ToUpper(string(letter))
+	}
+	return ""
+}
+
+func add(left, right int) int { return left + right }

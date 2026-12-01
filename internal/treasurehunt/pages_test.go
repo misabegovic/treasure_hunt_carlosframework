@@ -12,44 +12,37 @@ import (
 
 	genlocales "treasurehunt/gen/locales"
 	"treasurehunt/internal/treasurehunt"
+	"treasurehunt/internal/treasurehunt/core"
 )
 
-var hashedStylesheet = regexp.MustCompile(`/static/tokens\.[0-9a-f]{16}\.css`)
+var hashedStylesheet = regexp.MustCompile(`/static/app\.[0-9a-f]{16}\.css`)
 
-// The next two tests are about the placeholder index page, and yours to
-// repoint or delete: putting "/" behind sign-in turns its GET into a 303.
-func TestIndexRenders(t *testing.T) {
+func TestLandingNamesTheConferenceAndItsHunts(t *testing.T) {
 	t.Parallel()
-	recorder := get(t, newApp(t), "/")
-	if recorder.Code != http.StatusOK {
-		t.Fatalf("GET /: status %d, want 200. Behind sign-in this "+
-			"placeholder test fails: repoint or delete it", recorder.Code)
-	}
-	body := recorder.Body.String()
-	if !strings.Contains(body, "this is a rastrillo app") {
-		t.Errorf("GET /: no heading. If you replaced the placeholder index, "+
-			"this test is yours to rewrite:\n%s", body)
+	app := newApp(t)
+	hunt := app.playableHunt(t, "The Hidden City", 2)
+	app.create(t, &core.Hunt{Name: "Secret draft", Status: core.Draft})
+	recorder := app.get(t, "/")
+	wantStatus(t, recorder, http.StatusOK)
+	wantBody(t, recorder, "Hunt for treasure across",
+		"RubyConf Austria 2026", hunt.Name, "2 clues")
+	if strings.Contains(recorder.Body.String(), "Secret draft") {
+		t.Error("the landing page lists a draft hunt")
 	}
 	catalog := rastrillo.BaseCatalogs()[genlocales.DefaultLocale]
 	skip := template.HTMLEscapeString(catalog["rastrillo.ui.shell_skip"])
-	if !strings.Contains(body, skip) {
-		t.Errorf("GET /: no skip link in %s, the default language:\n%s",
-			genlocales.DefaultLocale, body)
-	}
+	wantBody(t, recorder, skip)
 }
 
-func TestIndexLinksFingerprintedStylesheet(t *testing.T) {
+func TestLandingLinksFingerprintedStylesheet(t *testing.T) {
 	t.Parallel()
-	handler := newApp(t)
-	href := hashedStylesheet.FindString(get(t, handler, "/").Body.String())
+	app := newApp(t)
+	href := hashedStylesheet.FindString(app.get(t, "/").Body.String())
 	if href == "" {
-		t.Fatal("the index page links no fingerprinted stylesheet. Behind " +
-			"sign-in it redirects: point this test at a public page")
+		t.Fatal("the landing page links no fingerprinted stylesheet")
 	}
-	recorder := get(t, handler, href)
-	if recorder.Code != http.StatusOK {
-		t.Fatalf("GET %s: status %d, want 200", href, recorder.Code)
-	}
+	recorder := app.get(t, href)
+	wantStatus(t, recorder, http.StatusOK)
 	const year = "public, max-age=31536000, immutable"
 	if got := recorder.Header().Get("Cache-Control"); got != year {
 		t.Errorf("GET %s: Cache-Control = %q, want immutable year", href, got)
@@ -59,7 +52,7 @@ func TestIndexLinksFingerprintedStylesheet(t *testing.T) {
 // The bare name is never cached long, so a changed file shows on reload.
 func TestBareAssetNameStaysFresh(t *testing.T) {
 	t.Parallel()
-	recorder := get(t, newApp(t), "/static/tokens.css")
+	recorder := newApp(t).get(t, "/static/tokens.css")
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("GET /static/tokens.css: status %d, want 200",
 			recorder.Code)
@@ -90,17 +83,17 @@ func TestErrorPageRendersFrameworkPartial(t *testing.T) {
 
 func TestMenuRenders(t *testing.T) {
 	t.Parallel()
-	handler := newApp(t)
-	recorder := get(t, handler, "/menu")
+	app := newApp(t)
+	recorder := app.get(t, "/menu")
 	body := recorder.Body.String()
 	_, index, ok := strings.Cut(body, `<div rst-shell-topbar="index">`)
 	if recorder.Code != http.StatusOK || !ok ||
-		!strings.Contains(index, `id="nav-home"`) {
+		!strings.Contains(index, `id="nav-leaderboard"`) {
 		t.Fatalf("GET /menu: status %d, want 200 with the home row "+
 			"in the index:\n%s", recorder.Code, body)
 	}
-	page := get(t, handler, "/").Body.String()
-	if !strings.Contains(page, `href="/menu#nav-home" rel="up"`) {
-		t.Errorf("GET /: no way up to the Menu's home row:\n%s", page)
+	page := app.get(t, "/login").Body.String()
+	if !strings.Contains(page, `href="/menu#nav-login" rel="up"`) {
+		t.Errorf("GET /login: no way up to the Menu's row:\n%s", page)
 	}
 }

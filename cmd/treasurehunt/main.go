@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"amadan.net/rastrillo/rastrillo"
+	"amadan.net/rastrillo/rastrillo/background"
 	"amadan.net/rastrillo/rastrillo/basepath"
 	"amadan.net/rastrillo/rastrillo/db"
 
@@ -35,10 +36,12 @@ func main() {
 	if options.BasePath.Enabled() {
 		logger.Info("base path", "path", "/"+options.BasePath.Slug)
 	}
-	mux, hub, err := treasurehunt.New(
-		database, origin, logger)
+	group := &background.Group{}
+	mux, hub, err := treasurehunt.New(database, origin, group, logger)
 	exitOnError(logger, "build app", err)
 	treasurehunt.Configure(&options, mux, hub, started)
+	// Serve's shutdown stops the group's loops.
+	options.Background = group
 	// The app opened the database itself: Serve must not open another.
 	options.DBPath = ""
 	exitOnError(logger, "serve", rastrillo.Serve(options))

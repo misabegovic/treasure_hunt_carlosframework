@@ -1,0 +1,31 @@
+{{/* The app's own parts of the layout, one place for every page: the
+     brand, the sections, the person in the account card and the head
+     tags. A page overrides the layout's block only when it must. */}}
+
+{{define "app-head"}}{{with opt $ "Conference"}}<meta name="theme-color" content="{{.ThemeColor}}">
+<meta name="application-name" content="{{.ShortName}}">{{end}}
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="{{path $ (asset "static/icon.png")}}" type="image/png">
+<link rel="apple-touch-icon" href="{{path $ (asset "static/icon.png")}}">
+<link rel="manifest" href="{{path $ "/manifest"}}">
+<link rel="stylesheet" href="{{path $ (asset "static/app.css")}}">{{end}}
+
+{{define "app-brand"}}<a rst-shell-brand href="{{path $ "/"}}"><img class="brand-logo" src="{{path $ (asset "static/logo.svg")}}" alt="{{with opt $ "Conference"}}{{.Name}}{{end}}" width="88" height="28"></a>{{end}}
+
+{{define "app-nav"}}{{$section := opt $ "Section"}}
+{{- if opt $ "SignedIn"}}<a id="nav-dashboard" href="{{path $ "/dashboard"}}"{{if eq $section "dashboard"}} aria-current="page"{{end}}>Dashboard</a>{{end}}
+<a id="nav-leaderboard" href="{{path $ "/leaderboard"}}"{{if eq $section "leaderboard"}} aria-current="page"{{end}}>Leaderboard</a>
+{{- if opt $ "SignedIn"}}{{with opt $ "Viewer"}}
+<a id="nav-team" href="{{if .Team}}{{path $ "/team"}}{{else}}{{path $ "/team/new"}}{{end}}"{{if eq $section "team"}} aria-current="page"{{end}}>{{with .Team}}<bdi>{{.Name}}</bdi>{{else}}Solo{{end}}</a>{{end}}{{end}}
+{{- if opt $ "Admin"}}
+<a id="nav-admin" href="{{path $ "/admin"}}"{{if eq $section "admin"}} aria-current="page"{{end}}>Admin</a>{{end}}
+{{- if not (opt $ "SignedIn")}}
+<a id="nav-login" href="{{path $ "/login"}}"{{if eq $section "login"}} aria-current="page"{{end}}>Log in</a>{{end}}
+{{end}}
+
+{{define "app-profile"}}{{$L := localizer $}}{{with opt $ "Viewer"}}<span rst-person-av aria-hidden="true">{{initial .User.DisplayName}}</span><span rst-person-name><bdi>{{.User.DisplayName}}</bdi></span>{{else}}<span rst-person-av="empty placeholder" aria-hidden="true"></span><span rst-person-name>{{T $L "rastrillo.ui.shell_account"}}</span>{{end}}{{end}}
+
+{{define "app-account"}}{{with opt $ "Viewer"}}<form data-busy="false" method="post" action="{{path $ "/logout"}}"><button rst-btn type="submit">Log out</button></form>{{else}}<a rst-btn href="{{path $ "/login"}}">Log in</a>{{end}}{{end}}
+
+{{define "app-foot"}}{{with opt $ "Conference"}}<p class="foot-line">{{if .WebsiteURL}}<a href="{{.WebsiteURL}}">{{.Name}}</a> · {{end}}{{.City}}</p>{{end}}{{end}}

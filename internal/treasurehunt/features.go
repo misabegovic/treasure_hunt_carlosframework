@@ -1,0 +1,15 @@
+package treasurehunt
+
+import "io/fs"
+
+// feature is one feature package's templates: its page names, each
+// prefix plus the file's name under templates/.
+type feature struct {
+	templates fs.FS
+	prefix    string
+	pages     []string
+}
+
+// features lists every feature package's pages, so newPages parses them
+// with the layout once at boot.
+var features = []feature{}

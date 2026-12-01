@@ -10,30 +10,39 @@ import (
 
 	"amadan.net/rastrillo/rastrillo"
 	"amadan.net/rastrillo/rastrillo/action"
+	"amadan.net/rastrillo/rastrillo/background"
 	"amadan.net/rastrillo/rastrillo/db"
 	"amadan.net/rastrillo/rastrillo/live"
 	"amadan.net/rastrillo/rastrillo/migrate"
+	"amadan.net/rastrillo/rastrillo/password"
 	"amadan.net/rastrillo/rastrillo/perf"
+	"amadan.net/rastrillo/rastrillo/sessions"
 
 	// Here, not in main, so the app's tests link the packs too.
 	_ "treasurehunt/gen/locales"
+	"treasurehunt/internal/treasurehunt/core"
 )
 
 type App struct {
-	database *db.DB
-	logger   *slog.Logger
-	origin   string
-	api      http.Handler
-	mcp      http.Handler
-	live     *live.Hub
+	database   *db.DB
+	logger     *slog.Logger
+	origin     string
+	api        http.Handler
+	mcp        http.Handler
+	live       *live.Hub
+	sessions   *sessions.Sessions
+	passwords  *password.Handlers
+	game       *core.Game
+	conference core.Conference
 }
 
 // New migrates the database and builds the app, as one router inside the
 // ServeMux that rastrillo.Options.Mux takes.
 func New(
-	database *db.DB, origin string, logger *slog.Logger,
+	database *db.DB, origin string, group *background.Group,
+	logger *slog.Logger,
 ) (*http.ServeMux, *live.Hub, error) {
-	router, hub, err := Router(database, origin, logger)
+	router, hub, err := Router(database, origin, group, logger)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -44,7 +53,8 @@ func New(
 
 // Router is New's router, apart so that the perf test can walk it.
 func Router(
-	database *db.DB, origin string, logger *slog.Logger,
+	database *db.DB, origin string, group *background.Group,
+	logger *slog.Logger,
 ) (chi.Router, *live.Hub, error) {
 	if pagesErr != nil {
 		return nil, nil, pagesErr
@@ -56,16 +66,7 @@ func Router(
 	}
 	logger.Info("migrate", "applied", migrated.Applied,
 		"skipped", migrated.Skipped, "adopted", migrated.Adopted)
-	api, mcp, err := newDoors(database, logger)
-	if err != nil {
-		return nil, nil, err
-	}
-	app := &App{database: database, logger: logger, origin: origin,
-		api: api, mcp: mcp}
-	app.live, err = live.New(live.Config{
-		Path:   string(livePage),
-		Topics: map[string]live.Allow{},
-	})
+	app, err := build(database, origin, group, logger)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -74,6 +75,29 @@ func Router(
 	router.Use(app.live.Middleware)
 	Routes(action.NewRoutes(router, app.contextFor), app)
 	return router, app.live, nil
+}
+
+func build(
+	database *db.DB, origin string, group *background.Group,
+	logger *slog.Logger,
+) (*App, error) {
+	api, mcp, err := newDoors(database, logger)
+	if err != nil {
+		return nil, err
+	}
+	signins, passwords, err := newSignin(database, origin, group, logger)
+	if err != nil {
+		return nil, err
+	}
+	app := &App{database: database, logger: logger, origin: origin,
+		api: api, mcp: mcp, sessions: signins, passwords: passwords,
+		game:       core.NewGame(database.G, nil, nil),
+		conference: core.DefaultConference()}
+	app.live, err = live.New(live.Config{
+		Path:   string(livePage),
+		Topics: map[string]live.Allow{},
+	})
+	return app, err
 }
 
 // Configure sets the serving options for main.go and the perf test, so
